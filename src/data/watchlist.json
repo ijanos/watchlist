@@ -6768,6 +6768,19 @@
   "country": ["Japan"]
  },
  {
+  "englishTitle": "Dirty Dancing: Havana Nights",
+  "director": ["Guy Ferland"],
+  "imdbID": "tt0338096",
+  "releaseYear": 2004,
+  "releaseDate": "2004-02-27",
+  "country": ["United States"],
+  "language": ["English", "Spanish"],
+  "runtime": 86,
+  "watched": "2026-10-31",
+  "ageCertification": "PG-13",
+  "genres": ["drama", "music", "romance"]
+ },
+ {
   "englishTitle": "The Dreamers",
   "director": ["Bernardo Bertolucci"],
   "imdbID": "tt0309987",
