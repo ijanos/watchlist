@@ -1,5 +1,18 @@
 [
  {
+  "englishTitle": "Wildwood",
+  "director": ["Travis Knight"],
+  "imdbID": "tt2056785",
+  "releaseYear": 2026,
+  "releaseDate": "2026-10-23",
+  "country": ["United States", "United Kingdom"],
+  "language": ["English"],
+  "runtime": null,
+  "watched": "2026-11-01",
+  "ageCertification": "N/A",
+  "genres": ["animation", "adventure", "drama"]
+ },
+ {
   "englishTitle": "Digger",
   "director": ["Alejandro G. Iñárritu"],
   "imdbID": "tt31450459",
