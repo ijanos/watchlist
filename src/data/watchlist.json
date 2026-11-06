@@ -8667,6 +8667,19 @@
   "country": ["United States"]
  },
  {
+  "englishTitle": "The Remains of the Day",
+  "director": ["James Ivory"],
+  "imdbID": "tt0107943",
+  "releaseYear": 1993,
+  "releaseDate": "1993-11-19",
+  "country": ["United States", "United Kingdom"],
+  "language": ["English", "French", "German"],
+  "runtime": 134,
+  "watched": "2026-11-06",
+  "ageCertification": "PG",
+  "genres": ["drama", "romance"]
+ },
+ {
   "englishTitle": "The Nightmare Before Christmas",
   "originalTitle": "The Nightmare Before Christmas",
   "director": ["Henry Selick"],
