@@ -13,6 +13,19 @@
   "genres": ["animation", "adventure", "drama"]
  },
  {
+  "englishTitle": "You Can See Everything",
+  "director": ["Nathan Fielder", "Lance Oppenheim"],
+  "imdbID": "tt45368240",
+  "releaseYear": 2026,
+  "releaseDate": "2026-10-16",
+  "country": ["United States"],
+  "language": ["English"],
+  "runtime": 174,
+  "watched": "2026-11-07",
+  "ageCertification": "R",
+  "genres": ["documentary", "biography"]
+ },
+ {
   "englishTitle": "Digger",
   "director": ["Alejandro G. Iñárritu"],
   "imdbID": "tt31450459",
