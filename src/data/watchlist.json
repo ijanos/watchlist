@@ -52,6 +52,19 @@
   "genres": ["crime", "drama", "mystery"]
  },
  {
+  "englishTitle": "Resident Evil",
+  "director": ["Zach Cregger"],
+  "imdbID": "tt35538033",
+  "releaseYear": 2026,
+  "releaseDate": "2026-09-18",
+  "country": ["Germany", "United States"],
+  "language": ["English"],
+  "runtime": 90,
+  "watched": "2026-11-13",
+  "ageCertification": "R",
+  "genres": ["action", "horror", "science-fiction"]
+ },
+ {
   "englishTitle": "Practical Magic 2",
   "director": ["Susanne Bier"],
   "imdbID": "tt32588798",
@@ -76,6 +89,19 @@
   "watched": "2026-10-23",
   "ageCertification": "PG",
   "genres": ["animation", "adventure", "comedy"]
+ },
+ {
+  "englishTitle": "The End of Oak Street",
+  "director": ["David Robert Mitchell"],
+  "imdbID": "tt27165187",
+  "releaseYear": 2026,
+  "releaseDate": "2026-08-14",
+  "country": ["United States", "Canada", "Australia"],
+  "language": ["English"],
+  "runtime": 99,
+  "watched": "2026-11-14",
+  "ageCertification": "PG-13",
+  "genres": ["action", "adventure", "mystery"]
  },
  {
   "englishTitle": "I Want Your Sex",
