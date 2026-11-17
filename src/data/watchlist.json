@@ -26,6 +26,19 @@
   "genres": ["documentary", "biography"]
  },
  {
+  "englishTitle": "Sense and Sensibility",
+  "director": ["Georgia Oakley"],
+  "imdbID": "tt13609648",
+  "releaseYear": 2026,
+  "releaseDate": "2026-10-16",
+  "country": ["United Kingdom", "United States"],
+  "language": ["English"],
+  "runtime": 131,
+  "watched": "2026-11-16",
+  "ageCertification": "PG",
+  "genres": ["drama", "romance"]
+ },
+ {
   "englishTitle": "Digger",
   "director": ["Alejandro G. Iñárritu"],
   "imdbID": "tt31450459",
