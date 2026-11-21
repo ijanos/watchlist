@@ -6367,6 +6367,19 @@
   "country": ["United States"]
  },
  {
+  "englishTitle": "The Girl Who Leapt Through Time",
+  "director": ["Mamoru Hosoda"],
+  "imdbID": "tt0808506",
+  "releaseYear": 2006,
+  "releaseDate": "2006-07-15",
+  "country": ["Japan"],
+  "language": ["Japanese"],
+  "runtime": 98,
+  "watched": "2026-11-20",
+  "ageCertification": "TV-PG",
+  "genres": ["animation", "adventure", "comedy"]
+ },
+ {
   "englishTitle": "Pirates of the Caribbean: Dead Man's Chest",
   "director": ["Gore Verbinski"],
   "imdbID": "tt0383574",
