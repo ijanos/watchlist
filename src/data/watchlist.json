@@ -117,6 +117,19 @@
   "genres": ["action", "adventure", "mystery"]
  },
  {
+  "englishTitle": "Teenage Sex and Death at Camp Miasma",
+  "director": ["Jane Schoenbrun"],
+  "imdbID": "tt35298123",
+  "releaseYear": 2026,
+  "releaseDate": "2026-08-07",
+  "country": ["Canada", "United Kingdom", "United States"],
+  "language": ["English"],
+  "runtime": 112,
+  "watched": "2026-11-21",
+  "ageCertification": "R",
+  "genres": ["comedy", "horror", "romance"]
+ },
+ {
   "englishTitle": "I Want Your Sex",
   "director": ["Gregg Araki"],
   "imdbID": "tt32332915",
