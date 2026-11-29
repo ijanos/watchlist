@@ -2685,6 +2685,19 @@
   "country": ["Japan"]
  },
  {
+  "englishTitle": "Missing Link",
+  "director": ["Chris Butler"],
+  "imdbID": "tt6348138",
+  "releaseYear": 2019,
+  "releaseDate": "2019-04-12",
+  "country": ["United States", "Canada", "Netherlands", "Japan", "United Kingdom"],
+  "language": ["English", "Spanish", "Tibetan"],
+  "runtime": 94,
+  "watched": "2026-11-28",
+  "ageCertification": "PG",
+  "genres": ["animation", "adventure", "comedy"]
+ },
+ {
   "englishTitle": "Us",
   "watched": "2019-03-26",
   "director": ["Jordan Peele"],
@@ -4099,6 +4112,19 @@
   "genres": ["comedy", "drama", "history"],
   "language": ["English"],
   "country": ["United States"]
+ },
+ {
+  "englishTitle": "Brooklyn",
+  "director": ["John Crowley"],
+  "imdbID": "tt2381111",
+  "releaseYear": 2015,
+  "releaseDate": "2015-11-25",
+  "country": ["Ireland", "United Kingdom", "Canada", "United States"],
+  "language": ["English", "Latin", "Irish Gaelic"],
+  "runtime": 117,
+  "watched": "2026-11-27",
+  "ageCertification": "PG-13",
+  "genres": ["drama", "romance"]
  },
  {
   "englishTitle": "The Lobster",
