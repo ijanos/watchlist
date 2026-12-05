@@ -10242,6 +10242,19 @@
   "genres": ["comedy", "drama", "romance"]
  },
  {
+  "englishTitle": "Who's Afraid of Virginia Woolf?",
+  "director": ["Mike Nichols"],
+  "imdbID": "tt0061184",
+  "releaseYear": 1966,
+  "releaseDate": "1966-06-22",
+  "country": ["United States"],
+  "language": ["English", "Latin", "Spanish"],
+  "runtime": 131,
+  "watched": "2026-12-05",
+  "ageCertification": "Approved",
+  "genres": ["drama"]
+ },
+ {
   "englishTitle": "The Corporal and Others",
   "originalTitle": "A tizedes meg a többiek",
   "director": ["Márton Keleti"],
