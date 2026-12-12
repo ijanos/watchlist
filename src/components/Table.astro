@@ -97,8 +97,11 @@ Alpine.data('table', () => ({
         this.hasQuery = value.length > 0;
         let count = 0;
         for (const row of this.rows()) {
-            row.hidden = !row.dataset.search?.includes(search);
-            if (!row.hidden) count++;
+            const hidden = !row.dataset.search?.includes(search);
+            if (row.hidden !== hidden) {
+                row.hidden = hidden;
+            }
+            if (!hidden) count++;
         }
         this.visible = count;
     },
