@@ -2,7 +2,7 @@ Static site generator based on Astro.js that converts src/data/watchlist.json to
 
 ## Tech stack
 
-Astro, Tailwind CSS v4, TypeScript (strict), Biome (linter/formatter) + ESLint (JavaScript, TypeScript, and Astro files), Alpine.js for interactivity, D3/Observable Plot for charts, Tabulator for tables.
+Astro, Tailwind CSS v4, TypeScript (strict), Biome (linter/formatter) + ESLint (JavaScript, TypeScript, and Astro files), Alpine.js for the main table and poster grid, Observable Plot for charts, Tabulator for the Explorer table.
 
 ## Project structure
 
@@ -11,9 +11,11 @@ src/
   components/   # Astro components (stats charts, Poster, Table, Nav, Footer)
   data/         # watchlist.json (source data) + movies.ts (typed, validated, indexed)
                 # calendar.ts, statistics.ts, watchStatistics.ts, yearly.ts (date and statistics helpers)
+                # movieLinks.ts (external movie links)
   integrations/ # Astro poster downloader
   layouts/      # Layout.astro base layout
-  pages/        # Routes: index, stats, posters, tabulator, directors, JSON endpoints
+  pages/        # Pages for index, stats, posters, explorer, and 404
+                # JSON endpoints at /watchlist.json, /explorer.json, and /data/*.json
   styles/       # global.css (Tailwind imports + component classes)
 res/            # Utility scripts (update.ts for adding movies)
 posters/        # Downloaded movie poster images
@@ -32,7 +34,7 @@ During Astro configuration, the poster downloader checks `posters/` and download
 - `npm run lint` — Biome check on `src/` and `res/`
 - `npm run lint:fix` — apply Biome fixes to `src/` and `res/`
 - `npm run format` — format `src/` only
-- `npm run addMovie <imdbid>` — fetch movie details from OMDb, append the movie, and sort `watchlist.json` by release date
+- `npm run addMovie <imdbid>` — fetch movie details from OMDb, append the movie, and sort `watchlist.json` by release date (newest first). Replace the generated watched date containing `CHECKME` with a valid `YYYY-MM-DD` date or omit the field if unknown before building.
 - `npm run deploy` — build + deploy to Cloudflare Pages
 
 ## Rules
