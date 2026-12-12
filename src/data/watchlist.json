@@ -1507,6 +1507,20 @@
   "country": ["United States", "United Kingdom"]
  },
  {
+  "englishTitle": "River",
+  "originalTitle": "リバー、流れないでよ",
+  "director": ["Junta Yamaguchi"],
+  "imdbID": "tt27695005",
+  "releaseYear": 2023,
+  "releaseDate": "2023-06-23",
+  "country": ["Japan"],
+  "language": ["Japanese"],
+  "runtime": 86,
+  "watched": "2026-12-12",
+  "ageCertification": "TV-PG",
+  "genres": ["comedy", "fantasy", "science-fiction"]
+ },
+ {
   "englishTitle": "Asteroid City",
   "director": ["Wes Anderson"],
   "imdbID": "tt14230388",
