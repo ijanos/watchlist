@@ -27,7 +27,7 @@ async function downloadPoster(imdbid: string, path: string) {
 }
 
 async function checkPosters(watchlist: Array<Movie>) {
- Promise.all(
+ await Promise.all(
   watchlist.map(async movie => {
    const posterImagePath = `posters/${movie.imdbID}.jpg`;
    if (!existsSync(posterImagePath)) {
