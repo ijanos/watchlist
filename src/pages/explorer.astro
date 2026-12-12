@@ -9,26 +9,28 @@ import 'tabulator-tables/dist/css/tabulator.min.css';
             <h1 class="text-xl font-semibold">Explorer</h1>
             <output id="summary" class="tabular-nums">Loading movies…</output>
         </div>
-        <form id="controls" class="mb-3 flex flex-wrap items-end gap-2">
+        <form id="controls" class="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 md:flex md:flex-wrap">
             <label class="grow">Search
                 <input id="query" type="search" placeholder="Title or director" />
             </label>
-            <label>Watch date
-                <select id="status">
-                    <option value="">All movies</option>
-                    <option value="dated">Watched with date</option>
-                    <option value="missing">No watch date</option>
-                </select>
-            </label>
-            <label>Group by
-                <select id="group">
-                    <option value="watchyear">Watch year</option>
-                    <option value="decade">Release decade</option>
-                    <option value="director">Director</option>
-                    <option value="">None</option>
-                </select>
-            </label>
-            <button type="reset" class="cursor-pointer rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700">Reset</button>
+            <div class="col-span-2 grid grid-cols-2 gap-2 md:contents">
+                <label>Watch date
+                    <select id="status">
+                        <option value="">All movies</option>
+                        <option value="dated">Watched with date</option>
+                        <option value="missing">No watch date</option>
+                    </select>
+                </label>
+                <label>Group by
+                    <select id="group">
+                        <option value="watchyear">Watch year</option>
+                        <option value="decade">Release decade</option>
+                        <option value="director">Director</option>
+                        <option value="">None</option>
+                    </select>
+                </label>
+            </div>
+            <button type="reset" class="col-start-2 row-start-1 cursor-pointer rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700">Reset</button>
         </form>
         <div id="explorer"></div>
     </main>
@@ -120,7 +122,7 @@ import 'tabulator-tables/dist/css/tabulator.min.css';
                     const { imdbID, title } = cell.getRow().getData();
                     const container = document.createElement('div');
                     const links = document.createElement('div');
-                    links.className = 'flex gap-3 text-xs';
+                    links.className = 'movie-links flex gap-3 text-xs';
                     for (const [site, href] of Object.entries(movieLinks(imdbID))) {
                         const link = document.createElement('a');
                         link.href = href;
@@ -175,6 +177,7 @@ import 'tabulator-tables/dist/css/tabulator.min.css';
         display:block; width:100%; margin-top:.25rem; padding:.45rem;
         border:1px solid #cbd5e1; border-radius:.3rem; background:white; font-size:.875rem;
     }
+    #controls label {min-width:0;}
     #explorer {border:0; border-radius:.4rem; background:white; font:inherit;}
     #explorer :global(.tabulator-header),
     #explorer :global(.tabulator-col) {background:#0f172a; color:white; border:0;}
@@ -185,5 +188,6 @@ import 'tabulator-tables/dist/css/tabulator.min.css';
     #explorer :global(.tabulator-group) {background:#e2e8f0; border:0; color:#0f172a;}
     #explorer :global(.tabulator-group span) {color:#475569;}
     #explorer :global(a) {font-weight:600; color:#0f172a; white-space:normal;}
+    #explorer :global(.movie-links a) {font-weight:400; color:#475569; padding-block:.25rem;}
     #explorer :global(a:hover) {text-decoration:underline;}
 </style>

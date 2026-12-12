@@ -56,23 +56,23 @@ const columns = [
         </thead>
         <tbody x-ref="tbody">
             {movies.map((movie, index) => (
-                <tr class="border-t border-slate-200 hover:bg-amber-50 max-md:grid max-md:grid-cols-[1fr_auto] max-md:items-center max-md:gap-x-2 max-md:px-3 max-md:py-2"
+                <tr class="border-t border-slate-200 hover:bg-amber-50 max-md:grid max-md:grid-cols-[1fr_auto_auto] max-md:items-start max-md:gap-x-2 max-md:px-3 max-md:pt-1.5 max-md:pb-1"
                     data-default={index}
                     data-director={movie.director.join(', ')}
                     data-title={movie.englishTitle}
                     data-runtime={movie.runtime}
                     data-release={movie.releaseDate}
                     data-search={searchIndex(movie)}>
-                    <td class="font-semibold wrap-anywhere md:py-2 md:pl-4" title={movie.originalTitle}>{movie.englishTitle}</td>
-                    <td class="wrap-anywhere text-slate-600 max-md:col-start-1 max-md:row-start-2 max-md:text-[13px] md:pl-4">
+                    <td class="font-semibold wrap-anywhere max-md:col-span-2 md:py-2 md:pl-4" title={movie.originalTitle}>{movie.englishTitle}</td>
+                    <td class="wrap-anywhere text-slate-600 max-md:col-start-1 max-md:row-start-2 max-md:pt-1 max-md:text-[13px] md:pl-4">
                         {movie.director.join(', ')}<span class="whitespace-nowrap md:hidden"> · {movie.runtime} min</span>
                     </td>
                     <td class="text-slate-600 tabular-nums md:pl-4" title={`Released: ${movie.releaseDate}${movie.watched ? `\nWatched: ${movie.watched}` : ''}`}>{movie.releaseYear}</td>
                     <td class="hidden pl-4 text-slate-600 tabular-nums md:table-cell">{movie.runtime} min</td>
-                    <td class="max-md:col-span-2 max-md:pt-1">
-                        <div class="flex gap-3 md:justify-center">
+                    <td class="max-md:col-span-2 max-md:row-start-2 max-md:justify-self-end">
+                        <div class="flex max-md:-mr-1 md:justify-center md:gap-3">
                             {Object.entries(movieLinks(movie.imdbID)).map(([site, href]) => (
-                                <a class="inline-flex min-h-7 items-center text-xs text-slate-500 underline-offset-2 hover:text-slate-900 hover:underline focus-visible:underline max-md:min-h-9"
+                                <a class="inline-flex min-h-7 items-center text-xs text-slate-500 underline-offset-2 hover:text-slate-900 hover:underline focus-visible:underline max-md:px-1"
                                     href={href} title={site} aria-label={`${movie.englishTitle} on ${site}`} target="_blank" rel="noopener">{site === "Letterboxd" ? "LB" : site}</a>
                             ))}
                         </div>
