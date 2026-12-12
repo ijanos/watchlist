@@ -33,14 +33,20 @@ const indexedWatchlist: Movie[] = watchlist.map((movie, index) => ({
  index: index,
 }));
 
-const dateRegexp = new RegExp(/^\d{4}-\d{2}-\d{2}$/);
+function isValidDate(value: string): boolean {
+ if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+ // JavaScript can roll impossible days into the next month.
+ const date = new Date(value);
+ return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
 
 watchlist.forEach(movie => {
- if (!dateRegexp.test(movie.releaseDate)) {
-  throw Error(`Maleformed release date string:\n ${JSON.stringify(movie)}`);
+ if (!isValidDate(movie.releaseDate)) {
+  throw Error(`Invalid release date string:\n ${JSON.stringify(movie)}`);
  }
- if (movie.watched && !dateRegexp.test(movie.watched)) {
-  throw Error(`Maleformed watched date string:\n ${JSON.stringify(movie)}`);
+ if (movie.watched && !isValidDate(movie.watched)) {
+  throw Error(`Invalid watched date string:\n ${JSON.stringify(movie)}`);
  }
  // Turns out I watched some movies before the US release date
  // if (movie.watched && movie.watched < movie.releaseDate) {
