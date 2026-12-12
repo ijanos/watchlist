@@ -49,6 +49,7 @@ import 'tabulator-tables/dist/css/tabulator.min.css';
         SortModule,
         Tabulator,
     } from 'tabulator-tables';
+    import { movieLinks } from '../data/movieLinks';
     import { hours } from '../data/yearly';
 
     Tabulator.registerModule([
@@ -115,11 +116,22 @@ import 'tabulator-tables/dist/css/tabulator.min.css';
                 minWidth: 170,
                 widthGrow: 2,
                 headerFilter: 'input',
-                formatter: 'link',
-                formatterParams: {
-                    url: (cell: CellComponent) =>
-                        `https://www.imdb.com/title/${cell.getRow().getData().imdbID}/`,
-                    target: '_blank',
+                formatter(cell: CellComponent) {
+                    const { imdbID, title } = cell.getRow().getData();
+                    const container = document.createElement('div');
+                    const links = document.createElement('div');
+                    links.className = 'flex gap-3 text-xs';
+                    for (const [site, href] of Object.entries(movieLinks(imdbID))) {
+                        const link = document.createElement('a');
+                        link.href = href;
+                        link.target = '_blank';
+                        link.rel = 'noopener';
+                        link.textContent = site === 'IMDb' ? title : site;
+                        link.setAttribute('aria-label', `${title} on ${site}`);
+                        (site === 'IMDb' ? container : links).append(link);
+                    }
+                    container.append(links);
+                    return container;
                 },
             },
             {
