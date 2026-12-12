@@ -22,7 +22,7 @@ const dayCounter = {
 
 watchlist.forEach(movie => {
 	if (!movie.watched) return;
-	const dayIndex = new Date(movie.watched).getDay();
+	const dayIndex = new Date(movie.watched).getUTCDay();
 	const day = dayNames[dayIndex];
 	const n = dayCounter[day];
 	dayCounter[day] = n + movie.runtime;

@@ -22,7 +22,7 @@ const dayCounter = {
 watchlist
  .flatMap(m => (m.watched ? [m.watched] : []))
  .forEach(watchdate => {
-  const dayIndex = new Date(watchdate).getDay();
+  const dayIndex = new Date(watchdate).getUTCDay();
   const day = dayNames[dayIndex];
   const n = dayCounter[day];
   dayCounter[day] = n + 1;
