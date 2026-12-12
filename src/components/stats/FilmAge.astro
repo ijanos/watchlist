@@ -1,0 +1,43 @@
+---
+import { movies } from '../../data/movies.ts';
+
+const bands = [
+ { label: 'Release year', color: 'bg-teal-700' },
+ { label: '1–4 years', color: 'bg-teal-400' },
+ { label: '5–9 years', color: 'bg-amber-400' },
+ { label: '10–19 years', color: 'bg-orange-500' },
+ { label: '20+ years', color: 'bg-purple-800' },
+];
+
+import {filmAge} from '../../data/statistics';
+
+const {years,size,medianAge,sameYear}=filmAge(movies);
+---
+
+<section class="px-2">
+ <h2 class="text-xl font-bold">How old are the movies I watch?</h2>
+ {size > 0 && <p class="my-2">Across {size} dated films, the median age was <strong>{medianAge} {medianAge === 1 ? "year" : "years"}</strong>. I watched <strong>{sameYear}</strong> in their release year.</p>}
+ <p class="text-sm">Age is the watch year minus the release year. Each bar shows the mix of films watched that year.</p>
+ <ul class="my-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+  {bands.map(band => <li class="flex items-center gap-2"><span class:list={['size-3 rounded-sm', band.color]}></span>{band.label}</li>)}
+ </ul>
+ <table class="w-full text-right text-sm tabular-nums">
+  <thead><tr><th>Year</th><th class="w-full px-3 text-left">Film age</th><th>Films</th><th class="pl-3">Median</th></tr></thead>
+  <tbody>
+   {years.map(({year, size, medianAge, counts}) => (
+    <tr>
+     <th scope="row">{year}</th>
+     <td class="px-3 py-1">
+      <div class="flex h-4 overflow-hidden rounded-sm">
+       {bands.map(({label, color}, i) => {
+        const count = counts[i];
+        return <><span class="sr-only">{label}: {count}</span>{Array.from({length: count}, () => <span class:list={[color, "flex-1"]} title={`${label}: ${count}`}></span>)}</>;
+       })}
+      </div>
+     </td>
+     <td>{size}</td><td>{medianAge}y</td>
+    </tr>
+   ))}
+  </tbody>
+ </table>
+</section>

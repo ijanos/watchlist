@@ -1,42 +1,8 @@
-import { movies as watchlist } from '../../data/movies.ts';
-
-interface DayData {
- month: number;
- day: number;
- count: number;
-}
-
-const dayCounter: Record<string, number> = {};
-
-watchlist
- .flatMap(m => (m.watched ? [m.watched] : []))
- .forEach(watchdate => {
-  const watchDate = new Date(watchdate);
-
-  // Extract only MM-DD
-  const month = String(watchDate.getMonth() + 1).padStart(2, '0');
-  const day = String(watchDate.getDate()).padStart(2, '0');
-  const dateKey = `${month}-${day}`;
-
-  // Increment the count for that specific calendar day
-  if (dayCounter[dateKey] !== undefined) {
-   dayCounter[dateKey]++;
-  } else {
-   dayCounter[dateKey] = 1;
-  }
- });
-
-const formattedData: DayData[] = Object.entries(dayCounter).map(([day, count]) => {
- const [m, d] = day.split('-').map(Number);
- return {
-  month: m - 1,
-  day: d,
-  count,
- };
-});
+import { daysOfYear } from '../../data/calendar';
+import { movies } from '../../data/movies';
 
 export async function GET() {
- return new Response(JSON.stringify(formattedData), {
+ return new Response(JSON.stringify(daysOfYear(movies)), {
   headers: { 'Content-Type': 'application/json' },
  });
 }

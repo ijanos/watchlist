@@ -1,16 +1,8 @@
 ---
-import { movies as watchlist } from '../../data/movies.ts';
+import { watchYears } from '../../data/calendar';
+import { movies } from '../../data/movies';
 
-const watchYearCounter = watchlist
-    .flatMap(m => m.watched ? [m.watched.substring(0, 4)] : [])
-    .reduce((map, year) => {
-        map.set(year, (map.get(year) ?? 0) + 1);
-        return map;
-    }, new Map<string, number>());
-
-const formattedData = JSON.stringify(
-	Array.from(watchYearCounter, ([key, value]) => ({ year: key, count: value })),
-);
+const formattedData=JSON.stringify(watchYears(movies));
 ---
 <div id="watchyearsplot" class="m-auto" data-years={formattedData}></div>
 

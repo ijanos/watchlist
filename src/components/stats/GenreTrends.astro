@@ -1,0 +1,24 @@
+---
+import { recent, trends} from '../../data/watchStatistics';
+---
+
+<section class="px-2">
+ <h2 class="text-xl font-bold">How has my taste changed?</h2>
+ <p class="my-2 text-sm">Each cell shows the share of that year’s films tagged with a genre. Films can have several genres. Scroll for earlier years.</p>
+ <div class="overflow-x-auto">
+  <table class="w-full text-center text-sm tabular-nums">
+   <thead><tr><th class="sticky left-0 bg-amber-50 text-left">Genre</th>{recent.map(y => <th class="min-w-14">{y.year}</th>)}</tr></thead>
+   <tbody>
+    <tr><th class="sticky left-0 bg-amber-50 text-left">Films</th>{recent.map(y => <td>{y.films.length}</td>)}</tr>
+    {trends.map(({genre,cells}) => (
+     <tr>
+      <th scope="row" class="sticky left-0 bg-amber-50 pr-2 text-left font-normal whitespace-nowrap capitalize">{genre}</th>
+      {cells.map(({count,share,size}) => {
+       return <td title={`${count} of ${size}`} class={share >= 50 ? 'bg-teal-900 text-white' : share >= 30 ? 'bg-teal-700 text-white' : share >= 15 ? 'bg-teal-300' : share ? 'bg-teal-100' : 'text-stone-500'}>{count ? `${share}%` : '–'}</td>;
+      })}
+     </tr>
+    ))}
+   </tbody>
+  </table>
+ </div>
+</section>

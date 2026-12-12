@@ -1,66 +1,23 @@
 ---
 import HorizontalLine from '../components/HorizontalLine.astro';
+import AnnualRetrospective from '../components/stats/AnnualRetrospective.astro';
+import CumulativeWatchTime from '../components/stats/CumulativeWatchTime.astro';
 import Days from '../components/stats/Days.astro';
 import Directors from '../components/stats/Directors.astro';
+import FilmAge from '../components/stats/FilmAge.astro';
 import Genres from '../components/stats/Genres.astro';
+import GenreTrends from '../components/stats/GenreTrends.astro';
 import Releaseyears from '../components/stats/Releaseyears.astro';
 import Runtimes from '../components/stats/Runtimes.astro';
+import RuntimeTrends from '../components/stats/RuntimeTrends.astro';
 import Watchyears from '../components/stats/Watchyears.astro';
 import Weekdays from '../components/stats/Weekdays.astro';
 import Weeks from '../components/stats/Weeks.astro';
-import { directorCounts } from '../data/movies.ts';
-import watchlist from '../data/watchlist.json';
-
+import { directorCounts, movies as watchlist} from '../data/movies.ts';
+import { summary } from '../data/statistics';
 import Layout from '../layouts/Layout.astro';
 
-const sumRuntimeMinutes = watchlist.reduce((acc, m) => acc + m.runtime, 0);
-const hours = sumRuntimeMinutes / 60;
-const days = Math.floor(hours / 24);
-
-type StreakResult = {
-	longestStreak: number;
-	streakStart: string | null;
-	streakEnd: string | null;
-};
-
-const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
-
-const toWeekStart = (ds: string): string => {
-	const date = new Date(`${ds}T00:00:00Z`);
-	const day = date.getUTCDay();
-	const daysSinceMonday = (day + 6) % 7;
-
-	date.setUTCDate(date.getUTCDate() - daysSinceMonday);
-
-	return date.toISOString().split('T')[0];
-};
-
-function getLongestWeeklyStreak(dateStrings: string[]): StreakResult {
-	if (!dateStrings.length) return { longestStreak: 0, streakStart: null, streakEnd: null };
-
-	const weeks = [...new Set(dateStrings.map(toWeekStart))].sort();
-
-	let best = { streak: 1, start: weeks[0], end: weeks[0] };
-	let curr = { streak: 1, start: weeks[0] };
-
-	for (let i = 1; i < weeks.length; i++) {
-		const previousWeek = new Date(`${weeks[i - 1]}T00:00:00Z`).getTime();
-		const currentWeek = new Date(`${weeks[i]}T00:00:00Z`).getTime();
-
-		if (currentWeek - previousWeek === MS_PER_WEEK) {
-			curr.streak++;
-			if (curr.streak > best.streak) best = { streak: curr.streak, start: curr.start, end: weeks[i] };
-		} else {
-			curr = { streak: 1, start: weeks[i] };
-		}
-	}
-
-	return { longestStreak: best.streak, streakStart: best.start, streakEnd: best.end };
-}
-
-const streak = getLongestWeeklyStreak(
-	watchlist.filter(m => m.watched).map(m => m.watched as string),
-).longestStreak;
+const {hours,days,remainingHours,remainingMinutes,streak}=summary(watchlist);
 ---
 
 <Layout title="statistics | Janos' watchlist">
@@ -83,8 +40,8 @@ const streak = getLongestWeeklyStreak(
         <div class="text-4xl font-bold">{hours.toFixed(1)} hours</div>
         <div>of films watched</div>
         <div class="text-sm italic">
-          {days} days, {Math.floor(hours) % 24} hours and {
-            sumRuntimeMinutes % 60
+          {days} days, {remainingHours} hours and {
+            remainingMinutes
           } minutes.
         </div>
       </div>
@@ -102,9 +59,18 @@ const streak = getLongestWeeklyStreak(
 
     <Watchyears/>
 
+    <HorizontalLine text="Annual retrospective"/>
+    <AnnualRetrospective/>
+
+    <HorizontalLine text="Cumulative watch time"/>
+    <CumulativeWatchTime/>
+
     <HorizontalLine text="Release years"/>
 
     <Releaseyears/>
+
+    <HorizontalLine text="Release year vs. watch year"/>
+    <FilmAge/>
 
     <HorizontalLine text="Weekdays"/>
 
@@ -122,9 +88,15 @@ const streak = getLongestWeeklyStreak(
 
     <Runtimes/>
 
+    <HorizontalLine text="Runtime trends"/>
+    <RuntimeTrends/>
+
     <HorizontalLine text="Genres"/>
 
     <Genres/>
+
+    <HorizontalLine text="Genre trends"/>
+    <GenreTrends/>
 
     <HorizontalLine text="Directors"/>
 
