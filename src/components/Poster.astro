@@ -20,7 +20,6 @@ const posterImage = posterImageModule.default;
   src={posterImage}
   title={movie.englishTitle}
   alt={`Poster for ${movie.englishTitle}`}
-  x-show="$el.dataset.search.includes(search)"
   data-releasedate={movie.releaseDate}
   data-search={searchIndex(movie)}
 />

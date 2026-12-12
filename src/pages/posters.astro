@@ -1,4 +1,5 @@
 ---
+import MovieSearch from '../components/MovieSearch.astro';
 import Poster from '../components/Poster.astro';
 import { movies } from '../data/movies.ts';
 import Layout from '../layouts/Layout.astro';
@@ -6,29 +7,20 @@ import Layout from '../layouts/Layout.astro';
 
 <Layout title="posters | Janos' watchlist">
     <div x-data="posters">
-        <div class="flex flex-wrap justify-between drop-shadow-md">
-            <input
-                type="text"
-                x-on:input="search = $el.value.toLowerCase()"
-                class="my-1 grow rounded-l-lg border border-black bg-amber-300 p-1 text-gray-900"
-                placeholder="search"
-            />
-
-            <div class="inline-flex grow lg:grow-0">
-                <button type="button"
-                    class="my-1 grow border border-l-0 border-black bg-amber-300 px-1 text-sm text-gray-800 hover:bg-amber-500 lg:grow-0"
-                    @click="reorder('release')"
-                >
-                    release date
-                </button>
-                <button type="button"
-                    class="my-1 grow rounded-r-lg border border-l-0 border-black bg-amber-300 px-1 text-sm text-gray-800 hover:bg-amber-500 lg:grow-0"
-                    @click="reorder('alphabetical')"
-                >
-                    alphabetical
-                </button>
-            </div>
+        <div class="flex flex-wrap items-center gap-3 rounded-xl bg-white p-3 text-slate-900 shadow-lg md:p-4">
+            <MovieSearch />
+            <select aria-label="Sort movies" x-model="order" @change="reorder($el.value)"
+                class="ml-auto h-10 cursor-pointer rounded-lg border border-slate-300 px-2 text-sm font-medium">
+                <option value="default">Recently watched</option>
+                <option value="title-asc">Title ↑</option>
+                <option value="title-desc">Title ↓</option>
+                <option value="release-asc">Release date ↑</option>
+                <option value="release-desc">Release date ↓</option>
+            </select>
         </div>
+        <p hidden :hidden="visible !== 0" class="py-12 text-center">
+            No movies found. <button type="button" @click="clearSearch()" class="cursor-pointer font-semibold underline">Clear search</button>
+        </p>
 
         <div
             x-ref="grid"
@@ -41,34 +33,47 @@ import Layout from '../layouts/Layout.astro';
 
 <script>
 import Alpine from 'alpinejs';
+import { filterMovies } from '../components/filterMovies.ts';
 
-document.addEventListener('alpine:init', () => {
-    Alpine.data('posters', () => ( {
-            search: "",
-            sortOrder: -1,
-            reorder(sorter: string) {
-                this.getPosters()
-                    .sort(this.getSortFn(sorter))
-                    .forEach((img) => {
-                        this.$refs.grid.appendChild(img);
-                    });
-            },
-            getPosters() {
-                return Array.from(this.$refs.grid.querySelectorAll("img"));
-            },
-            getSortFn(name: string) {
-                switch (name) {
-                    case "alphabetical":
-                        this.sortOrder = this.sortOrder * -1;
-                        return (a: HTMLImageElement, b: HTMLImageElement) => { return this.sortOrder * a.title.localeCompare(b.title); }
-                    case "release":
-                        this.sortOrder = this.sortOrder * -1;
-                        return  (a: HTMLImageElement, b: HTMLImageElement) => { return this.sortOrder * (a.dataset.releasedate as string).localeCompare(b.dataset.releasedate as string); }
-                }
-            },
-        }
-    ))
-})
+type SortKey = 'release' | 'title';
+type SortOrder = 'default' | `${SortKey}-${'asc' | 'desc'}`;
+
+Alpine.data('posters', () => {
+    let posters: HTMLImageElement[];
+
+    return {
+        visible: 0,
+        hasQuery: false,
+        order: 'default' as SortOrder,
+        init() {
+            posters = Array.from(this.$refs.grid.querySelectorAll('img'));
+            this.filter();
+        },
+        filter() {
+            const value = (this.$refs.query as HTMLInputElement).value;
+            this.hasQuery = value.length > 0;
+            this.visible = filterMovies(posters, value);
+        },
+        clearSearch() {
+            const input = this.$refs.query as HTMLInputElement;
+            input.value = '';
+            this.filter();
+            input.focus();
+        },
+        reorder(order: SortOrder) {
+            if (order === 'default') {
+                this.$refs.grid.append(...posters);
+                return;
+            }
+            const [key, direction] = order.split('-');
+            const sign = direction === 'asc' ? 1 : -1;
+            const value = (poster: HTMLImageElement) =>
+                key === 'title' ? poster.title : poster.dataset.releasedate ?? '';
+            const sorted = [...posters].sort((a, b) => sign * value(a).localeCompare(value(b)));
+            this.$refs.grid.append(...sorted);
+        },
+    };
+});
 
 Alpine.start();
 </script>

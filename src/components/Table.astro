@@ -1,6 +1,7 @@
 ---
 import { movieLinks } from '../data/movieLinks.ts';
 import { movies, searchIndex } from '../data/movies.ts';
+import MovieSearch from './MovieSearch.astro';
 
 const columns = [
     { key: 'title', label: 'Title' },
@@ -12,20 +13,7 @@ const columns = [
 
 <main x-data="table" class="rounded-xl bg-white text-slate-900 shadow-lg">
     <div class="flex flex-wrap items-center gap-3 p-3 md:p-4">
-        <div class="relative w-full md:w-auto md:flex-1">
-            <svg aria-hidden="true" class="absolute top-3 left-3 size-5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
-            </svg>
-            <input type="text" x-ref="query" @input="filter()" @keydown.escape="clearSearch()"
-                aria-label="Search by title or director" placeholder="Search by title or director"
-                class="h-11 w-full rounded-lg border border-slate-300 bg-slate-50 px-10 placeholder:text-slate-500 focus:outline-2 focus:outline-amber-500"/>
-            <button type="button" hidden :hidden="!hasQuery" @click="clearSearch()" aria-label="Clear search"
-                class="absolute right-0 size-11 cursor-pointer rounded-lg text-xl text-slate-600 hover:text-black">×</button>
-        </div>
-        <span role="status" class="text-sm text-slate-600 tabular-nums">
-            <span x-text="visible.toLocaleString()">{movies.length.toLocaleString()}</span>
-            <span hidden :hidden="!hasQuery">&nbsp;of {movies.length.toLocaleString()}</span> movies
-        </span>
+        <MovieSearch />
         <select aria-label="Sort movies" x-model="order" @change="sortRows($el.value)"
             class="ml-auto h-10 cursor-pointer rounded-lg border border-slate-300 px-2 text-sm font-medium">
             <option value="default">Recently watched</option>
@@ -88,6 +76,7 @@ const columns = [
 
 <script>
 import Alpine from 'alpinejs';
+import { filterMovies } from './filterMovies.ts';
 
 Alpine.data('table', () => {
     let rows: HTMLTableRowElement[];
@@ -102,17 +91,8 @@ Alpine.data('table', () => {
         },
         filter() {
             const value = (this.$refs.query as HTMLInputElement).value;
-            const search = value.trim().toLowerCase();
             this.hasQuery = value.length > 0;
-            let count = 0;
-            for (const row of rows) {
-                const hidden = !row.dataset.search?.includes(search);
-                if (row.hidden !== hidden) {
-                    row.hidden = hidden;
-                }
-                if (!hidden) count++;
-            }
-            this.visible = count;
+            this.visible = filterMovies(rows, value);
         },
         clearSearch() {
             const input = this.$refs.query as HTMLInputElement;

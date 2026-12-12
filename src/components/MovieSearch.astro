@@ -1,0 +1,18 @@
+---
+import { movies } from '../data/movies.ts';
+---
+
+<div class="relative w-full md:w-auto md:flex-1">
+    <svg aria-hidden="true" class="absolute top-3 left-3 size-5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+    </svg>
+    <input type="text" x-ref="query" @input="filter()" @keydown.escape="clearSearch()"
+        aria-label="Search by title or director" placeholder="Search by title or director"
+        class="h-11 w-full rounded-lg border border-slate-300 bg-slate-50 px-10 placeholder:text-slate-500 focus:outline-2 focus:outline-amber-500"/>
+    <button type="button" hidden :hidden="!hasQuery" @click="clearSearch()" aria-label="Clear search"
+        class="absolute right-0 size-11 cursor-pointer rounded-lg text-xl text-slate-600 hover:text-black">×</button>
+</div>
+<span role="status" class="text-sm text-slate-600 tabular-nums">
+    <span x-text="visible.toLocaleString()">{movies.length.toLocaleString()}</span>
+    <span hidden :hidden="!hasQuery">&nbsp;of {movies.length.toLocaleString()}</span> movies
+</span>
