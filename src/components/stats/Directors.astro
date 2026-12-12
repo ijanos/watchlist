@@ -1,24 +1,18 @@
 ---
-import { directorCounts } from '../../data/movies.ts';
-
+import { directorCounts } from '../../data/movies';
 import { rankedDirectors } from '../../data/statistics';
+import RankedList from './RankedList.astro';
 
-const directorsArray = rankedDirectors(directorCounts);
+const directors = rankedDirectors(directorCounts);
+const limit = 20;
 ---
 
-    <div class="gap-2">
-      <div class="columns-2 lg:columns-5">
-        <table>
-          <tbody>
-            {
-              directorsArray.map(([director, count]) => (
-                <tr class="text-sm">
-                  <td>{director}</td>
-                  <td class="text-center">{count}</td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
+<RankedList items={directors.slice(0, limit)} />
+{directors.length > limit && (
+  <details class="mt-4">
+    <summary class="cursor-pointer py-2 font-semibold text-teal-800">
+      Remaining {directors.length - limit} directors
+    </summary>
+    <RankedList items={directors.slice(limit)} max={directors[0][1]} />
+  </details>
+)}

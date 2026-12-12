@@ -1,21 +1,7 @@
 ---
 import { movies } from '../../data/movies';
 import { getGenreStatistics } from '../../data/statistics';
-
-const genres = getGenreStatistics(movies);
+import RankedList from './RankedList.astro';
 ---
 
- <div class="m-2 columns-2 lg:columns-4">
-      <table>
-        <tbody>
-{
-genres.map(([genre, percentage]) => (
-<tr class="text-sm">
-  <td>{genre}</td>
-  <td class="text-right">{percentage}%</td>
-</tr>
-))
-}
-        </tbody>
-      </table>
-</div>
+<RankedList items={getGenreStatistics(movies)} percentage />

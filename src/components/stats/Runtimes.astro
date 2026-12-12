@@ -1,42 +1,18 @@
 ---
+import { movies } from '../../data/movies';
+import Chart from './Chart.astro';
+
+const bins = new Map<number, number>();
+for (const { runtime } of movies) {
+  const start = Math.floor(runtime / 10) * 10;
+  bins.set(start, (bins.get(start) ?? 0) + 1);
+}
+const first = Math.min(...bins.keys());
+const last = Math.max(...bins.keys());
+const data = Array.from({ length: (last - first) / 10 + 1 }, (_, i) => {
+  const start = first + i * 10;
+  return { x: String(start), count: bins.get(start) ?? 0, detail: `${start}–${start + 9} min` };
+});
 ---
 
-<div id="runtimesplot" class="m-auto"></div>
-
-<script>
-import * as Plot from "@observablehq/plot";
-
-interface Stat {
-  runtime: number;
-}
-
-const div = document.querySelector("#runtimesplot");
-if (!div) throw new Error("Missing #runtimesplot element"); // satisfies TypeScript
-
-const response =  fetch("/data/movielength.json");
-const runtimes = (await response).json() as Promise<Stat[]>;
-
-const plot = Plot.plot({
-  width: 1100,
-  height: 250,
-  y: {
-    grid: true,
-    label: "movies",
-  },
-  x: {
-    type: "band",
-    label: "runtime (min)",
-    tickFormat: ""
-  },
-  marks: [
-     Plot.rectY(await runtimes, {
-       ...Plot.binX({y: "count"}, {x: "runtime", thresholds: 20}),
-       fill: "steelblue",
-       ry2: 6,
-     }),
-     Plot.tip(await runtimes, Plot.pointerX(Plot.binX( {y: "count" }, {x: "runtime", thresholds: 20 } ))),
-  ]
-})
-
-div.append(plot);
-</script>
+<Chart label="Films by runtime in minutes" data={data} />

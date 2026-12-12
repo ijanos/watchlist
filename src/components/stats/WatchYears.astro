@@ -1,0 +1,9 @@
+---
+import { years } from '../../data/watchStatistics';
+import Chart from './Chart.astro';
+---
+
+<Chart
+  label="Films watched by year"
+  data={years.map(({ year, films }) => ({ x: year, count: films.length }))}
+/>

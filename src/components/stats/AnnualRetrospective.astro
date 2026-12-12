@@ -3,18 +3,38 @@ import { recent } from '../../data/watchStatistics';
 import { hours } from '../../data/yearly';
 ---
 
-<section class="px-2">
- <h2 class="text-xl font-bold">My year in movies</h2>
- <p class="my-2 text-sm">Yearly stats use recorded watch dates only. Before 2023 I logged films selectively, so small samples can exaggerate changes.</p>
- {recent.map(({year, films, minutes, genres, months, topGenres, busiestMonths, shortest, longest}, i) => (
-  <details open={i === 0} class="border-b border-stone-300 py-2">
-   <summary class="cursor-pointer tabular-nums"><strong class="mr-3">{year}</strong> {films.length} films · {hours(minutes)} hours</summary>
-   <dl class="grid gap-3 p-3 sm:grid-cols-2">
-    <div><dt>Top genres</dt><dd class="font-semibold capitalize">{topGenres} ({genres[0]?.[1]})</dd></div>
-    <div><dt>Busiest month</dt><dd class="font-semibold">{busiestMonths} ({months[0][1]})</dd></div>
-    <div><dt>Shortest film</dt><dd class="font-semibold">{shortest.englishTitle} · {shortest.runtime} min</dd></div>
-    <div><dt>Longest film</dt><dd class="font-semibold">{longest.englishTitle} · {longest.runtime} min</dd></div>
-   </dl>
-  </details>
- ))}
-</section>
+{recent.map(
+  ({ year, films, minutes, genres, months, topGenres, busiestMonths, shortest, longest }, i) => (
+    <details open={i === 0} class="border-b border-stone-300 py-2">
+      <summary class="cursor-pointer tabular-nums">
+        <strong class="mr-3">{year}</strong> {films.length} films · {hours(minutes)} hours
+      </summary>
+      <dl class="grid gap-3 p-3 sm:grid-cols-2">
+        <div>
+          <dt>Top genres</dt>
+          <dd class="font-semibold capitalize">
+            {topGenres} ({genres[0]?.[1]})
+          </dd>
+        </div>
+        <div>
+          <dt>Busiest month</dt>
+          <dd class="font-semibold">
+            {busiestMonths} ({months[0][1]})
+          </dd>
+        </div>
+        <div>
+          <dt>Shortest film</dt>
+          <dd class="font-semibold">
+            {shortest.englishTitle} · {shortest.runtime} min
+          </dd>
+        </div>
+        <div>
+          <dt>Longest film</dt>
+          <dd class="font-semibold">
+            {longest.englishTitle} · {longest.runtime} min
+          </dd>
+        </div>
+      </dl>
+    </details>
+  ),
+)}

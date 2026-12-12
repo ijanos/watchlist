@@ -1,0 +1,10 @@
+---
+import { releaseYears } from '../../data/calendar';
+import { movies } from '../../data/movies';
+import Chart from './Chart.astro';
+---
+
+<Chart
+  label="Films by release year"
+  data={releaseYears(movies).map(({ year, count }) => ({ x: String(year), count }))}
+/>

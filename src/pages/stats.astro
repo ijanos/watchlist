@@ -1,5 +1,4 @@
 ---
-import HorizontalLine from '../components/HorizontalLine.astro';
 import AnnualRetrospective from '../components/stats/AnnualRetrospective.astro';
 import CumulativeWatchTime from '../components/stats/CumulativeWatchTime.astro';
 import Days from '../components/stats/Days.astro';
@@ -7,100 +6,168 @@ import Directors from '../components/stats/Directors.astro';
 import FilmAge from '../components/stats/FilmAge.astro';
 import Genres from '../components/stats/Genres.astro';
 import GenreTrends from '../components/stats/GenreTrends.astro';
-import Releaseyears from '../components/stats/Releaseyears.astro';
+import ReleaseYears from '../components/stats/ReleaseYears.astro';
 import Runtimes from '../components/stats/Runtimes.astro';
 import RuntimeTrends from '../components/stats/RuntimeTrends.astro';
-import Watchyears from '../components/stats/Watchyears.astro';
+import StatsSection from '../components/stats/StatsSection.astro';
+import WatchYears from '../components/stats/WatchYears.astro';
 import Weekdays from '../components/stats/Weekdays.astro';
 import Weeks from '../components/stats/Weeks.astro';
-import { directorCounts, movies as watchlist} from '../data/movies.ts';
+import { directorCounts, movies as watchlist } from '../data/movies.ts';
 import { summary } from '../data/statistics';
 import Layout from '../layouts/Layout.astro';
 
-const {hours,days,remainingHours,remainingMinutes,streak}=summary(watchlist);
+const { hours, days, remainingHours, remainingMinutes, streak } = summary(watchlist);
+const metrics = [
+  { label: 'Films watched', value: watchlist.length },
+  {
+    label: 'Watch time',
+    value:
+      `${hours.toLocaleString('en', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} h`,
+    note: `${days} days, ${remainingHours} h, ${remainingMinutes} min`,
+  },
+  { label: 'Directors', value: directorCounts.size },
+  { label: 'Longest streak', value: `${streak} weeks` },
+];
+const groups = [
+  {
+    id: 'review',
+    title: 'Year in review',
+    sections: [
+      { id: 'watch-years', title: 'Films watched by year', component: WatchYears, dated: true },
+      {
+        id: 'annual',
+        title: 'Annual retrospective',
+        component: AnnualRetrospective,
+        dated: true,
+        description: 'Select a year to see its highlights.',
+      },
+      {
+        id: 'cumulative',
+        title: 'Cumulative watch time',
+        component: CumulativeWatchTime,
+        dated: true,
+      },
+    ],
+  },
+  {
+    id: 'habits',
+    title: 'Viewing habits',
+    sections: [
+      { id: 'weekdays', title: 'Films by day of the week', component: Weekdays, dated: true },
+      {
+        id: 'calendar',
+        title: 'Calendar heatmap',
+        component: Days,
+        dated: true,
+        description: 'Darker cells mean more films watched on that date across all years.',
+      },
+      {
+        id: 'weeks',
+        title: 'Weekly viewing activity',
+        component: Weeks,
+        dated: true,
+        description: 'Columns show ISO weeks starting on Monday. Darker cells mean more films.',
+      },
+    ],
+  },
+  {
+    id: 'films',
+    title: 'Film characteristics',
+    sections: [
+      { id: 'release-years', title: 'Films by release year', component: ReleaseYears },
+      {
+        id: 'film-age',
+        title: 'Film age at viewing',
+        component: FilmAge,
+        dated: true,
+        description: 'Film age is the difference between the watch year and the release year.',
+      },
+      {
+        id: 'runtimes',
+        title: 'Runtime distribution',
+        component: Runtimes,
+        description: 'Each bar covers ten minutes, starting at the number shown.',
+      },
+      {
+        id: 'runtime-trends',
+        title: 'Runtime trends',
+        component: RuntimeTrends,
+        dated: true,
+        description:
+          'Runtimes and medians are in minutes. The last column shows the share under two hours.',
+      },
+    ],
+  },
+  {
+    id: 'preferences',
+    title: 'Taste and preferences',
+    sections: [
+      {
+        id: 'genres',
+        title: 'Films by genre',
+        component: Genres,
+        description: 'A film can have several genres, so the percentages add up to more than 100%.',
+      },
+      {
+        id: 'genre-trends',
+        title: 'Genre trends',
+        component: GenreTrends,
+        dated: true,
+        description:
+          'Each cell shows the share of that year’s films tagged with a genre. Scroll for earlier years.',
+      },
+      {
+        id: 'directors',
+        title: 'Most watched directors',
+        component: Directors,
+        description: 'Ranked by number of films watched.',
+      },
+    ],
+  },
+];
 ---
 
-<Layout title="statistics | Janos' watchlist">
- <div class="flex flex-col gap-2 rounded-lg bg-amber-50/75 p-1 py-2 backdrop-blur-md">
-    <h1 class="pb-5 text-5xl font-extrabold drop-shadow-xl">Statistics</h1>
-    <p class="p-2">
-        Welcome to My Watchlist!
-        Here are a few quick things to know about the data:
-
-        I’ve been actively tracking movies since 2016, but I only started recording every single film in 2023. You might notice some gaps before then.
-
-        All durations come from the OMDb database; some runtimes might be slightly off.
+<Layout title="Statistics | Janos' watchlist">
+  <main class="rounded-lg bg-amber-50/90 px-3 py-6 text-stone-900 backdrop-blur-md sm:p-8">
+    <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">Statistics</h1>
+    <p class="mt-3 max-w-2xl text-stone-700">
+      I’ve tracked films since 2016 and recorded every viewing since 2023. Earlier records are
+      incomplete. Runtimes come from OMDb and may be approximate.
     </p>
-    <div class="flex flex-row flex-wrap justify-around gap-5 p-4">
-      <div class="flex flex-col items-center">
-        <div class="text-4xl font-bold">{watchlist.length} films</div>
-        <div>total watched</div>
-      </div>
-      <div class="flex flex-col items-center">
-        <div class="text-4xl font-bold">{hours.toFixed(1)} hours</div>
-        <div>of films watched</div>
-        <div class="text-sm italic">
-          {days} days, {remainingHours} hours and {
-            remainingMinutes
-          } minutes.
+    <dl class="my-6 grid grid-cols-2 gap-4 rounded-lg bg-teal-950 p-4 text-amber-50 tabular-nums sm:p-6 md:grid-cols-4">
+      {metrics.map(({ label, value, note }) => (
+        <div>
+          <dt class="text-sm text-teal-100">{label}</dt>
+          <dd class="mt-1 text-xl font-bold sm:text-3xl">
+            {value}
+            {note && <span class="block text-xs font-normal text-teal-100">{note}</span>}
+          </dd>
         </div>
-      </div>
-      <div class="flex flex-col items-center">
-        <div class="text-4xl font-bold">{(directorCounts.size)}</div>
-        <div>directors</div>
-      </div>
-      <div class="flex flex-col items-center">
-        <div class="text-4xl font-bold">{streak}w</div>
-        <div>longest streak</div>
-      </div>
-    </div>
-
-    <HorizontalLine text="Years"/>
-
-    <Watchyears/>
-
-    <HorizontalLine text="Annual retrospective"/>
-    <AnnualRetrospective/>
-
-    <HorizontalLine text="Cumulative watch time"/>
-    <CumulativeWatchTime/>
-
-    <HorizontalLine text="Release years"/>
-
-    <Releaseyears/>
-
-    <HorizontalLine text="Release year vs. watch year"/>
-    <FilmAge/>
-
-    <HorizontalLine text="Weekdays"/>
-
-    <Weekdays/>
-
-    <HorizontalLine text="Days"/>
-
-    <Days/>
-
-    <HorizontalLine text="Weeks"/>
-
-    <Weeks/>
-
-    <HorizontalLine text="Runtimes"/>
-
-    <Runtimes/>
-
-    <HorizontalLine text="Runtime trends"/>
-    <RuntimeTrends/>
-
-    <HorizontalLine text="Genres"/>
-
-    <Genres/>
-
-    <HorizontalLine text="Genre trends"/>
-    <GenreTrends/>
-
-    <HorizontalLine text="Directors"/>
-
-    <Directors/>
-
- </div>
+      ))}
+    </dl>
+    <nav
+      aria-label="Statistics sections"
+      class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-teal-800 underline underline-offset-4"
+    >
+      {groups.map((g) => (
+        <a href={`#${g.id}`}>{g.title}</a>
+      ))}
+    </nav>
+    {groups.map((group) => (
+      <section aria-labelledby={group.id}>
+        <h2
+          id={group.id}
+          class="mt-10 mb-3 scroll-mt-4 text-3xl font-bold tracking-tight text-teal-900"
+        >
+          {group.title}
+        </h2>
+        {group.sections.map(({ component: Component, ...props }) => (
+          <StatsSection {...props}>
+            <Component />
+          </StatsSection>
+        ))}
+      </section>
+    ))}
+  </main>
 </Layout>

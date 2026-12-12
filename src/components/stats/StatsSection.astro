@@ -1,0 +1,27 @@
+---
+import { movies } from '../../data/movies';
+
+interface Props {
+  id: string;
+  title: string;
+  description?: string;
+  dated?: boolean;
+}
+const { id, title, description, dated = false } = Astro.props;
+const count = dated ? movies.filter((m) => m.watched).length : movies.length;
+---
+
+<section aria-labelledby={id} class="min-w-0 border-t border-stone-300 py-6">
+  <div class="mb-3">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <h3 id={id} class="scroll-mt-4 text-xl font-bold">
+        {title}
+      </h3>
+      <span class="text-sm text-stone-600 tabular-nums">
+        {dated ? `${count} films with watch dates` : `All ${count} films`}
+      </span>
+    </div>
+    {description && <p class="mt-1 text-sm text-stone-700">{description}</p>}
+  </div>
+  <slot />
+</section>

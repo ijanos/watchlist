@@ -1,0 +1,22 @@
+---
+interface Props {
+  items: [string, number][];
+  percentage?: boolean;
+  max?: number;
+}
+const { items, percentage = false, max = items[0]?.[1] || 1 } = Astro.props;
+---
+
+<ol class="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+  {items.map(([name, value]) => (
+    <li>
+      <div class="flex justify-between gap-2">
+        <span class:list={{ capitalize: percentage }}>{name}</span>
+        <strong class="tabular-nums">{percentage ? `${value.toFixed(1)}%` : value}</strong>
+      </div>
+      <svg class="mt-1 h-1 w-full rounded bg-stone-200" aria-hidden="true">
+        <rect class="fill-teal-700" height="100%" width={`${(100 * value) / max}%`} />
+      </svg>
+    </li>
+  ))}
+</ol>
