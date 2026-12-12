@@ -12,6 +12,9 @@ import type { Movie } from '../data/movies.ts';
 
 async function downloadPoster(imdbid: string, path: string) {
  const response = await fetch(`https://www.omdbapi.com/?i=${imdbid}&apikey=${omdbkey}`);
+ if (!response.ok) {
+  throw new Error(`OMDb lookup failed for ${imdbid} (HTTP ${response.status})`);
+ }
  const movie = await response.json();
  const posterURL = movie.Poster;
 
@@ -20,8 +23,11 @@ async function downloadPoster(imdbid: string, path: string) {
  }
 
  console.log(`Downloading poster for ${imdbid}`);
- const posterResposne = await fetch(posterURL);
- const buffer = Buffer.from(await posterResposne.arrayBuffer());
+ const posterResponse = await fetch(posterURL);
+ if (!posterResponse.ok) {
+  throw new Error(`Poster download failed for ${imdbid} (HTTP ${posterResponse.status})`);
+ }
+ const buffer = Buffer.from(await posterResponse.arrayBuffer());
  await writeFile(path, buffer, { flush: true });
  return true;
 }
