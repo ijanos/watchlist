@@ -1,3 +1,15 @@
-<footer class="p-2 text-center text-xs text-gray-600">
-    🍿 last update { new Date().toISOString().split("T")[0] } 🍿
+---
+const updated = new Date();
+const date = updated.toISOString().split('T')[0];
+---
+
+<footer class="py-3 text-center text-sm font-medium text-gray-900">
+    <span class="inline-flex items-center gap-2 rounded-md bg-white/90 px-3 py-1">
+        <span aria-hidden="true">🍿</span>
+        Last updated <time datetime={date}>{updated.toLocaleDateString('en-US', {
+            dateStyle: 'medium',
+            timeZone: 'UTC',
+        })}</time>
+        <span aria-hidden="true">🍿</span>
+    </span>
 </footer>
