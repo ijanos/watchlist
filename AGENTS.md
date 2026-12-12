@@ -2,7 +2,7 @@ Static site generator based on Astro.js that converts src/data/watchlist.json to
 
 ## Tech stack
 
-Astro 6, Tailwind CSS v4, TypeScript (strict), Biome (linter/formatter) + ESLint (.astro files), Alpine.js for interactivity, D3/Observable Plot for charts, Tabulator for tables.
+Astro, Tailwind CSS v4, TypeScript (strict), Biome (linter/formatter) + ESLint (JavaScript, TypeScript, and Astro files), Alpine.js for interactivity, D3/Observable Plot for charts, Tabulator for tables.
 
 ## Project structure
 
@@ -10,25 +10,36 @@ Astro 6, Tailwind CSS v4, TypeScript (strict), Biome (linter/formatter) + ESLint
 src/
   components/   # Astro components (stats charts, Poster, Table, Nav, Footer)
   data/         # watchlist.json (source data) + movies.ts (typed, validated, indexed)
-  integrations/ # Astro integrations (poster-downloader — Node.js modules allowed here)
+                # calendar.ts, statistics.ts, watchStatistics.ts, yearly.ts (date and statistics helpers)
+  integrations/ # Astro poster downloader
   layouts/      # Layout.astro base layout
   pages/        # Routes: index, stats, posters, tabulator, directors, JSON endpoints
   styles/       # global.css (Tailwind imports + component classes)
-res/            # Utility scripts (update.ts for adding movies — Node.js modules allowed here)
+res/            # Utility scripts (update.ts for adding movies)
 posters/        # Downloaded movie poster images
 ```
+
+## Local setup
+
+Before running Astro or adding movies, create the Git-ignored `res/omdbkey.js` if missing. It must export the OMDb API key as its default export, e.g. `export default 'YOUR_OMDB_KEY';`. Never commit credentials.
+
+During Astro configuration, the poster downloader checks `posters/` and downloads missing images. Missing posters require network access and a valid key. A failed download stops startup or the build.
 
 ## Scripts
 
 - `npm run dev` — dev server
-- `npm run build` — full pipeline: eslint → biome check → astro check → astro build
-- `npm run lint` — biome check on src/ and res/
-- `npm run lint:fix` — biome auto-fix
-- `npm run format` — biome format
-- `npm run addMovie <imdbid>` — interactive script to add a movie to watchlist.json
+- `npm run build` — ESLint → Biome check on `src/` → Astro check → Astro build
+- `npm run lint` — Biome check on `src/` and `res/`
+- `npm run lint:fix` — apply Biome fixes to `src/` and `res/`
+- `npm run format` — format `src/` only
+- `npm run addMovie <imdbid>` — fetch movie details from OMDb, append the movie, and sort `watchlist.json` by release date
 - `npm run deploy` — build + deploy to Cloudflare Pages
 
 ## Rules
 
-- Run `npm run lint` after changes and fix all errors before considering a task done.
-- Do not edit watchlist.json unless explicitly asked to do so.
+- Run `npm run lint` after every change. For application changes, also run `npm run build`. Fix all errors before considering the task done.
+- Do not edit `src/data/watchlist.json` or run `npm run addMovie` unless explicitly asked to update the watchlist.
+- Deploy only when explicitly requested.
+- Reuse existing helpers in `src/data/` before adding new data processing logic.
+- Follow `biome.jsonc` and existing code conventions. Avoid unrelated formatting changes.
+- Biome allows Node.js module imports only in `src/integrations/poster-downloader.ts` and `res/**` within the linted directories.
