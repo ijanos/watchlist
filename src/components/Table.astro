@@ -1,87 +1,130 @@
 ---
 import { movies, searchIndex } from '../data/movies.ts';
 
-const imdbURI = 'https://imdb.com/title/';
+const columns = [
+    { key: 'title', label: 'Title' },
+    { key: 'director', label: 'Director' },
+    { key: 'release', label: 'Year' },
+    { key: 'runtime', label: 'Runtime' },
+];
 ---
-<div x-data="table">
-    <input type="text"
-           x-on:input.debounce.50ms="search = $el.value.toLowerCase()"
-           x-on:input.debounce.100ms="update()"
-           class="my-2 w-full rounded-lg border border-gray-300 bg-gray-300/40 p-1 text-xs text-gray-900 backdrop-blur-sm focus:text-base"
-          placeholder="search">
 
+<main x-data="table" class="rounded-xl bg-white text-slate-900 shadow-lg">
+    <div class="flex flex-wrap items-center gap-3 p-3 md:p-4">
+        <div class="relative w-full md:w-auto md:flex-1">
+            <svg aria-hidden="true" class="absolute top-3 left-3 size-5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+            </svg>
+            <input type="text" x-ref="query" @input="filter()" @keydown.escape="clearSearch()"
+                aria-label="Search by title or director" placeholder="Search by title or director"
+                class="h-11 w-full rounded-lg border border-slate-300 bg-slate-50 px-10 placeholder:text-slate-500 focus:outline-2 focus:outline-amber-500"/>
+            <button type="button" hidden :hidden="!hasQuery" @click="clearSearch()" aria-label="Clear search"
+                class="absolute right-0 size-11 cursor-pointer rounded-lg text-xl text-slate-600 hover:text-black">×</button>
+        </div>
+        <span role="status" class="text-sm text-slate-600 tabular-nums">
+            <span x-text="visible.toLocaleString()">{movies.length.toLocaleString()}</span>
+            <span hidden :hidden="!hasQuery">&nbsp;of {movies.length.toLocaleString()}</span> movies
+        </span>
+        <select aria-label="Sort movies" x-model="order" @change="sortRows($el.value)"
+            class="ml-auto h-10 cursor-pointer rounded-lg border border-slate-300 px-2 text-sm font-medium">
+            <option value="default">Recently watched</option>
+            {columns.map(({key, label}) => (
+                <>
+                    <option value={`${key}-asc`}>{label} ↑</option>
+                    <option value={`${key}-desc`}>{label} ↓</option>
+                </>
+            ))}
+        </select>
+    </div>
 
-<table class="w-full bg-slate-200/90 text-left text-sm text-gray-700">
-    <thead class="h-6 bg-gray-50/40 text-xs text-gray-700 uppercase">
-        <tr>
-          <th @click="reorder('director')">Director</th>
-          <th @click="reorder('title')">Title</th>
-          <th @click="reorder('runtime')" class="hidden text-right sm:table-cell">Runtime</th>
-          <th @click="reorder('release')" class="text-center">Release</th>
-          <th class="text-center">imdb</th>
-        </tr>
-    </thead>
-    <tbody x-ref="tbody">
-{movies.map((movie) =>
-    <tr class="h-7 border-t border-dotted border-t-gray-400/20 hover:bg-yellow-200"
-        x-show="$el.dataset.search.includes(search)"
-        data-director={movie.director.join(", ")}
-        data-title={movie.englishTitle}
-        data-runtime={movie.runtime}
-        data-release={movie.releaseDate}
-        data-search={searchIndex(movie)}
-    >
-        <td class="sm:pl-1">{movie.director.join(", ")}</td>
-        <td class="font-semibold text-slate-900" title={movie.originalTitle}>{movie.englishTitle}</td>
-        <td class="hidden text-right font-mono text-xs sm:table-cell" >{movie.runtime}</td>
-        <td class="text-center font-mono" title={`Released: ${movie.releaseDate}${movie.watched ? `\nWatched: ${movie.watched}` : ""}`}>{movie.releaseYear}</td>
-        <td class="text-center hover:bg-[#F5C518]"><a class="text-xs hover:text-black" href={imdbURI + movie.imdbID} target="_blank" rel="noopener">IMDb</a></td>
-    </tr>
-)}
-</tbody>
-<tfoot class="h-6 bg-gray-50/40 text-xs text-gray-500">
-    <tr>
-      <th colspan="5">
-      <span class="text-gray-900"><span x-text="visible"></span> movies</span> out of <span x-text="$refs.tbody.querySelectorAll('tr').length"></span>
-      </th>
-    </tr>
-    </tfoot>
-</table>
-
-</div>
+    <table class="w-full table-fixed text-left text-sm">
+        <caption class="sr-only">Movie watchlist</caption>
+        <thead class="sticky top-0 z-10 bg-slate-100 text-xs font-semibold tracking-wide text-slate-600 max-md:sr-only">
+            <tr>
+                {columns.map(({key, label}) => (
+                    <th scope="col" class="first:w-[42%] nth-2:w-[28%] nth-3:w-[10%] nth-4:w-[12%]"
+                        :aria-sort={`order === '${key}-asc' ? 'ascending' : order === '${key}-desc' ? 'descending' : null`}>
+                        <button type="button" class="h-10 w-full cursor-pointer pl-3 text-left uppercase hover:text-black md:pl-4"
+                            @click={`sortRows(order === '${key}-asc' ? '${key}-desc' : '${key}-asc')`}>
+                            {label} <span aria-hidden="true" x-text={`order === '${key}-asc' ? '↑' : order === '${key}-desc' ? '↓' : ''`}></span>
+                        </button>
+                    </th>
+                ))}
+                <th scope="col" class="text-center uppercase">IMDb</th>
+            </tr>
+        </thead>
+        <tbody x-ref="tbody">
+            {movies.map((movie, index) => (
+                <tr class="border-t border-slate-200 hover:bg-amber-50 max-md:grid max-md:grid-cols-[1fr_auto_auto] max-md:items-center max-md:gap-x-2 max-md:px-3 max-md:py-2"
+                    data-default={index}
+                    data-director={movie.director.join(', ')}
+                    data-title={movie.englishTitle}
+                    data-runtime={movie.runtime}
+                    data-release={movie.releaseDate}
+                    data-search={searchIndex(movie)}>
+                    <td class="font-semibold wrap-anywhere md:py-2 md:pl-4" title={movie.originalTitle}>{movie.englishTitle}</td>
+                    <td class="wrap-anywhere text-slate-600 max-md:col-start-1 max-md:row-start-2 max-md:text-[13px] md:pl-4">
+                        {movie.director.join(', ')}<span class="whitespace-nowrap md:hidden"> · {movie.runtime} min</span>
+                    </td>
+                    <td class="text-slate-600 tabular-nums md:pl-4" title={`Released: ${movie.releaseDate}${movie.watched ? `\nWatched: ${movie.watched}` : ''}`}>{movie.releaseYear}</td>
+                    <td class="hidden pl-4 text-slate-600 tabular-nums md:table-cell">{movie.runtime} min</td>
+                    <td class="text-center max-md:col-start-3 max-md:row-span-2 max-md:row-start-1">
+                        <a class="inline-flex min-h-7 items-center rounded bg-slate-100 px-1.5 text-xs font-semibold text-slate-700 hover:bg-[#F5C518] hover:text-black max-md:min-h-9"
+                            href={`https://imdb.com/title/${movie.imdbID}`} aria-label={`${movie.englishTitle} on IMDb`} target="_blank" rel="noopener">IMDb</a>
+                    </td>
+                </tr>
+            ))}
+        </tbody>
+    </table>
+    <p hidden :hidden="visible !== 0" class="py-12 text-center text-slate-600">
+        No movies found. <button type="button" @click="clearSearch()" class="cursor-pointer font-semibold underline">Clear search</button>
+    </p>
+</main>
 
 <script>
 import Alpine from 'alpinejs';
 
-document.addEventListener('alpine:init', () => {
-    Alpine.data('table', () => ({
-        init() {
-            this.visible = this.$refs.tbody.querySelectorAll('tr').length
-        },
-        search: "",
-        sortOrder: -1,
-        visible: 0,
-        update() {
-            this.visible = Array.from(this.$refs.tbody.querySelectorAll('tr')).filter((tr) => tr.style.display !== 'none').length;
-        },
-        reorder(key: 'director' | 'title' | 'runtime' | 'release') {
-            this.sortOrder *= -1;
-            this.getRows()
-                .sort((a, b) => {
-                    const left = a.dataset[key] ?? '';
-                    const right = b.dataset[key] ?? '';
-                    const comparison = key === 'runtime'
-                        ? Number(left) - Number(right)
-                        : left.localeCompare(right);
-                    return this.sortOrder * comparison;
-                })
-                .forEach((tr) => {
-                    this.$refs.tbody.appendChild(tr);
-                });
-        },
-        getRows() { return Array.from(this.$refs.tbody.querySelectorAll("tr")); }
-    }))
-})
+Alpine.data('table', () => ({
+    visible: 0,
+    hasQuery: false,
+    order: 'default',
+    init() {
+        this.filter();
+    },
+    filter() {
+        const value = (this.$refs.query as HTMLInputElement).value;
+        const search = value.trim().toLowerCase();
+        this.hasQuery = value.length > 0;
+        let count = 0;
+        for (const row of this.rows()) {
+            row.hidden = !row.dataset.search?.includes(search);
+            if (!row.hidden) count++;
+        }
+        this.visible = count;
+    },
+    clearSearch() {
+        const input = this.$refs.query as HTMLInputElement;
+        input.value = '';
+        this.filter();
+        input.focus();
+    },
+    sortRows(order: string) {
+        this.order = order;
+        const [key, direction] = order.split('-');
+        const sign = direction === 'desc' ? -1 : 1;
+        const rows = this.rows().sort((a, b) => {
+            const left = a.dataset[key] ?? '';
+            const right = b.dataset[key] ?? '';
+            return sign * (key === 'runtime' || key === 'default'
+                ? Number(left) - Number(right)
+                : left.localeCompare(right));
+        });
+        this.$refs.tbody.append(...rows);
+    },
+    rows() {
+        return Array.from(this.$refs.tbody.querySelectorAll('tr'));
+    },
+}));
 
 Alpine.start();
 </script>
