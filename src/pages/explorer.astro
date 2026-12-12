@@ -3,8 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import 'tabulator-tables/dist/css/tabulator.min.css';
 ---
 
-<Layout title="Explorer · my watchlist">
-    <main class="rounded-lg bg-slate-100/95 p-3 text-sm text-slate-900">
+<Layout title="Explorer · my watchlist" fitViewport>
+    <main class="grid min-h-0 grid-rows-[auto_auto_minmax(0,1fr)] rounded-lg bg-slate-100/95 p-3 text-sm text-slate-900">
         <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <h1 class="text-xl font-semibold">Explorer</h1>
             <output id="summary" class="tabular-nums">Loading movies…</output>
@@ -89,7 +89,7 @@ import 'tabulator-tables/dist/css/tabulator.min.css';
     }
 
     const table = new Tabulator('#explorer', {
-        height: 'max(22rem, 100dvh - 17rem)',
+        height: '100%',
         ajaxURL: '/explorer.json',
         index: 'imdbID',
         layout: 'fitColumns',

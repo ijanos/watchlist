@@ -2,12 +2,13 @@
 interface Props {
 	title: string;
 	isFullWidth?: boolean;
+	fitViewport?: boolean;
 }
 
 import Footer from '../components/Footer.astro';
 import Nav from '../components/Nav.astro';
 
-const { title, isFullWidth = false } = Astro.props;
+const { title, isFullWidth = false, fitViewport = false } = Astro.props;
 
 import '../styles/global.css';
 ---
@@ -25,7 +26,10 @@ import '../styles/global.css';
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 	</head>
-	<body class={isFullWidth ? 'mainfullwidth' : 'notmainfullwidth'}>
+	<body class:list={[
+		isFullWidth ? 'mainfullwidth' : 'notmainfullwidth',
+		fitViewport && 'grid h-dvh grid-cols-1 grid-rows-[auto_1fr_auto]',
+	]}>
 		<Nav />
 		<slot />
 		<Footer />
