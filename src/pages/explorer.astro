@@ -1,0 +1,177 @@
+---
+import Layout from '../layouts/Layout.astro';
+import 'tabulator-tables/dist/css/tabulator.min.css';
+---
+
+<Layout title="Explorer · my watchlist">
+    <main class="rounded-lg bg-slate-100/95 p-3 text-sm text-slate-900">
+        <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <h1 class="text-xl font-semibold">Explorer</h1>
+            <output id="summary" class="tabular-nums">Loading movies…</output>
+        </div>
+        <form id="controls" class="mb-3 flex flex-wrap items-end gap-2">
+            <label class="grow">Search
+                <input id="query" type="search" placeholder="Title or director" />
+            </label>
+            <label>Watch date
+                <select id="status">
+                    <option value="">All movies</option>
+                    <option value="dated">Watched with date</option>
+                    <option value="missing">No watch date</option>
+                </select>
+            </label>
+            <label>Group by
+                <select id="group">
+                    <option value="watchyear">Watch year</option>
+                    <option value="decade">Release decade</option>
+                    <option value="director">Director</option>
+                    <option value="">None</option>
+                </select>
+            </label>
+            <button type="reset" class="cursor-pointer rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700">Reset</button>
+        </form>
+        <div id="explorer"></div>
+    </main>
+</Layout>
+
+<script>
+    import {
+        AjaxModule,
+        type CellComponent,
+        EditModule,
+        type Filter,
+        FilterModule,
+        FormatModule,
+        GroupRowsModule,
+        PersistenceModule,
+        ResizeColumnsModule,
+        ResizeTableModule,
+        SortModule,
+        Tabulator,
+    } from 'tabulator-tables';
+    import { hours } from '../data/yearly';
+
+    Tabulator.registerModule([
+        AjaxModule,
+        EditModule,
+        FilterModule,
+        FormatModule,
+        GroupRowsModule,
+        PersistenceModule,
+        ResizeColumnsModule,
+        ResizeTableModule,
+        SortModule,
+    ]);
+
+    function element<T extends HTMLElement>(selector: string) {
+        const node = document.querySelector<T>(selector);
+        if (!node) throw new Error(selector);
+        return node;
+    }
+    const controls = element<HTMLFormElement>('#controls');
+    const query = element<HTMLInputElement>('#query');
+    const status = element<HTMLSelectElement>('#status');
+    const group = element<HTMLSelectElement>('#group');
+    const summary = element<HTMLOutputElement>('#summary');
+    const fields = [query, status, group];
+    for (const field of fields) {
+        const saved = localStorage.getItem(`explorer-${field.id}`);
+        if (saved !== null) field.value = saved;
+    }
+
+    function filters() {
+        const result: Filter[] = [];
+        if (query.value.trim())
+            result.push({ field: 'search', type: 'like', value: query.value.trim() });
+        if (status.value)
+            result.push({ field: 'watched', type: status.value === 'dated' ? '!=' : '=', value: '' });
+        return result;
+    }
+
+    const table = new Tabulator('#explorer', {
+        height: 'max(22rem, 100dvh - 17rem)',
+        ajaxURL: '/explorer.json',
+        index: 'imdbID',
+        layout: 'fitColumns',
+        placeholder: 'No matching movies',
+        persistence: { sort: true, headerFilter: true },
+        persistenceMode: 'local',
+        initialFilter: filters(),
+        groupBy: group.value,
+        columnDefaults: { vertAlign: 'middle', headerFilterPlaceholder: 'Filter' },
+        columns: [
+            {
+                title: '',
+                field: 'poster',
+                formatter: 'image',
+                formatterParams: { width: 42, height: 63 },
+                width: 56,
+                resizable: false,
+                headerSort: false,
+            },
+            {
+                title: 'Title',
+                field: 'title',
+                minWidth: 170,
+                widthGrow: 2,
+                headerFilter: 'input',
+                formatter: 'link',
+                formatterParams: {
+                    url: (cell: CellComponent) =>
+                        `https://www.imdb.com/title/${cell.getRow().getData().imdbID}/`,
+                    target: '_blank',
+                },
+            },
+            {
+                title: 'Director',
+                field: 'director',
+                minWidth: 145,
+                headerFilter: 'input',
+                formatter: 'textarea',
+            },
+            { title: 'Release', field: 'release', width: 102, headerFilter: 'input', sorter: 'number' },
+            { title: 'Min', field: 'runtime', width: 82, hozAlign: 'right', sorter: 'number' },
+            { title: 'Watched', field: 'watched', width: 125, sorter: 'string' },
+        ],
+    });
+
+    table.on('dataFiltered', (_, rows) => {
+        const minutes = rows.reduce((sum, row) => sum + row.getData().runtime, 0);
+        summary.value = `${rows.length} of ${table.getDataCount()} movies · ${hours(minutes)} hours`;
+    });
+    table.on('dataLoadError', () => {
+        summary.value = 'Could not load movies. Reload to try again.';
+    });
+
+    controls.addEventListener('submit', event => event.preventDefault());
+    controls.addEventListener('input', event => {
+        for (const field of fields) localStorage.setItem(`explorer-${field.id}`, field.value);
+        if (event.target === group) table.setGroupBy(group.value);
+        else table.setFilter(filters());
+    });
+    controls.addEventListener('reset', () => {
+        for (const field of fields) localStorage.removeItem(`explorer-${field.id}`);
+        table.clearFilter(true);
+        table.clearSort();
+        table.setGroupBy('watchyear');
+    });
+</script>
+
+<style>
+    label {font-size: .75rem; font-weight: 500;}
+    input, select {
+        display:block; width:100%; margin-top:.25rem; padding:.45rem;
+        border:1px solid #cbd5e1; border-radius:.3rem; background:white; font-size:.875rem;
+    }
+    #explorer {border:0; border-radius:.4rem; background:white; font:inherit;}
+    #explorer :global(.tabulator-header),
+    #explorer :global(.tabulator-col) {background:#0f172a; color:white; border:0;}
+    #explorer :global(.tabulator-header-filter input) {background:white; color:#0f172a; border-radius:.2rem;}
+    #explorer :global(.tabulator-cell) {border:0; color:#334155;}
+    #explorer :global(.tabulator-row-even) {background:#f8fafc;}
+    #explorer :global(.tabulator-row:hover) {background:#fef9c3;}
+    #explorer :global(.tabulator-group) {background:#e2e8f0; border:0; color:#0f172a;}
+    #explorer :global(.tabulator-group span) {color:#475569;}
+    #explorer :global(a) {font-weight:600; color:#0f172a; white-space:normal;}
+    #explorer :global(a:hover) {text-decoration:underline;}
+</style>
