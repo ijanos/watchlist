@@ -4,11 +4,11 @@ import { filmAge } from '../../data/statistics';
 import Distribution from './Distribution.astro';
 
 const bands = [
-  { label: 'Release year', color: 'fill-teal-700' },
-  { label: '1–4 years', color: 'fill-teal-400' },
-  { label: '5–9 years', color: 'fill-amber-400' },
-  { label: '10–19 years', color: 'fill-orange-500' },
-  { label: '20+ years', color: 'fill-purple-800' },
+  { label: 'Release year', color: '#0f766e' },
+  { label: '1–4 years', color: '#2dd4bf' },
+  { label: '5–9 years', color: '#fbbf24' },
+  { label: '10–19 years', color: '#f97316' },
+  { label: '20+ years', color: '#6b21a8' },
 ];
 
 const { years, size, medianAge, sameYear } = filmAge(movies);
@@ -19,12 +19,14 @@ const { years, size, medianAge, sameYear } = filmAge(movies);
     The median film age was{' '}
     <strong>
       {medianAge} {medianAge === 1 ? 'year' : 'years'}
-    </strong>. I watched <strong>{sameYear}</strong> in their release year.
+    </strong>
+    . I watched <strong>{sameYear}</strong> in their release year.
   </p>
 )}
 <Distribution
   bands={bands}
-  headings={['Film age', 'Films', 'Median']}
+  label="film age at viewing"
+  headings={['Films', 'Median age']}
   rows={years.map((y) => ({
     year: y.year,
     counts: y.counts,

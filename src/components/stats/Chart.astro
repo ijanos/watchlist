@@ -6,7 +6,12 @@ const { label, columns, data }: Props = Astro.props;
 
 {columns && (
   <div class="@container">
-    <p class:list={['text-xs text-stone-600', columns === 31 ? '@min-[620px]:hidden' : '@min-[1020px]:hidden']}>
+    <p
+      class:list={[
+        'text-xs text-stone-600',
+        columns === 31 ? '@min-[620px]:hidden' : '@min-[1020px]:hidden',
+      ]}
+    >
       Scroll horizontally to see all {columns === 31 ? 'days' : 'weeks'} →
     </p>
   </div>
@@ -30,7 +35,7 @@ const { label, columns, data }: Props = Astro.props;
 </details>
 <script>
   import * as Plot from '@observablehq/plot';
-  import type { ChartData as Props } from './chart';
+  import { type ChartData as Props, responsivePlot } from './chart';
 
   for (const element of document.querySelectorAll<HTMLElement>('[data-chart]')) {
     const { label, data, rows, columns } = JSON.parse(element.dataset.chart ?? '{}') as Props;
@@ -39,45 +44,41 @@ const { label, columns, data }: Props = Astro.props;
       : data.map((d) => d.x);
     const title = (d: Props['data'][number]) =>
       `${d.detail ?? [d.y, d.x].join(' ').trim()} · ${d.count} ${d.count === 1 ? 'film' : 'films'}`;
-    let previous = 0;
-    const observer = new ResizeObserver(() => {
-      const width = element.clientWidth;
-      if (!width || width === previous) return;
-      previous = width;
+    responsivePlot(element, (width) => {
       const step = columns ? 1 : Math.ceil((x.length * 36) / (width - 48));
-      element.replaceChildren(
-        Plot.plot({
-          width,
-          height: rows ? rows.length * 21 + 48 : 240,
-          ariaLabel: label,
-          style: { background: 'transparent', fontSize: '12px', fontFamily: 'inherit' },
-          x: {
-            type: 'band',
-            domain: x,
-            label: null,
-            ticks: x.filter((_, i) => i % step === 0),
-            padding: columns ? 0 : 0.1,
-          },
-          y: rows
-            ? { domain: rows, label: null, padding: 0 }
-            : { grid: true, label: 'Films', ticks: 5 },
-          color: {
-            range: ['#99f6e4', '#115e59'],
-            domain: [0, Math.max(1, ...data.map((d) => d.count))],
-          },
-          marks: rows
-            ? [
-                Plot.cell(data, { x: 'x', y: 'y', fill: 'count', inset: 0.5 }),
-                Plot.tip(data, Plot.pointer({ x: 'x', y: 'y', title, maxRadius: 15 })),
-              ]
-            : [
-                Plot.barY(data, { x: 'x', y: 'count', fill: '#0f766e', ry1: Math.min(3, width / x.length / 3) }),
-                Plot.ruleY([0]),
-                Plot.tip(data, Plot.pointerX({ x: 'x', y: 'count', title })),
-              ],
-        }),
-      );
+      return {
+        height: rows ? rows.length * 21 + 48 : 240,
+        ariaLabel: label,
+        x: {
+          type: 'band',
+          domain: x,
+          label: null,
+          ticks: x.filter((_, i) => i % step === 0),
+          padding: columns ? 0 : 0.1,
+        },
+        y: rows
+          ? { domain: rows, label: null, padding: 0 }
+          : { grid: true, label: 'Films', ticks: 5 },
+        color: {
+          range: ['#99f6e4', '#115e59'],
+          domain: [0, Math.max(1, ...data.map((d) => d.count))],
+        },
+        marks: rows
+          ? [
+              Plot.cell(data, { x: 'x', y: 'y', fill: 'count', inset: 0.5 }),
+              Plot.tip(data, Plot.pointer({ x: 'x', y: 'y', title, maxRadius: 15 })),
+            ]
+          : [
+              Plot.barY(data, {
+                x: 'x',
+                y: 'count',
+                fill: '#0f766e',
+                ry1: Math.min(3, width / x.length / 3),
+              }),
+              Plot.ruleY([0]),
+              Plot.tip(data, Plot.pointerX({ x: 'x', y: 'count', title })),
+            ],
+      };
     });
-    observer.observe(element);
   }
 </script>

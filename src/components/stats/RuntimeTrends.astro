@@ -3,16 +3,17 @@ import { recent } from '../../data/watchStatistics';
 import Distribution from './Distribution.astro';
 
 const bands = [
-  { label: 'Under 90', color: 'fill-teal-700' },
-  { label: '90–119', color: 'fill-teal-400' },
-  { label: '120–149', color: 'fill-amber-400' },
-  { label: '150+', color: 'fill-purple-800' },
+  { label: 'Under 90', color: '#0f766e' },
+  { label: '90–119', color: '#2dd4bf' },
+  { label: '120–149', color: '#fbbf24' },
+  { label: '150+', color: '#6b21a8' },
 ];
 ---
 
 <Distribution
   bands={bands}
-  headings={['Minutes', 'Median', '< 2 h']}
+  label="runtime trends"
+  headings={['Median (min)', '< 2 h']}
   rows={recent.map((y) => ({
     year: y.year,
     counts: y.runtimeCounts,

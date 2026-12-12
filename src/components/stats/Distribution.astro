@@ -1,60 +1,87 @@
 ---
-interface Props {
-  bands: { label: string; color: string }[];
-  headings: string[];
-  rows: { year: string | number; counts: number[]; values: (string | number)[] }[];
-}
-const { bands, headings, rows } = Astro.props;
+import type { DistributionData as Props } from './chart';
+
+const { label, bands, headings, rows }: Props = Astro.props;
 ---
 
-<ul class="my-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-  {bands.map((b) => (
-    <li class="flex items-center gap-2">
-      <svg class="size-3 rounded-sm" aria-hidden="true">
-        <rect class={b.color} width="100%" height="100%" />
-      </svg>
-      {b.label}
-    </li>
-  ))}
-</ul>
-<table class="w-full text-right text-sm tabular-nums">
-  <thead>
-    <tr>
-      <th>Year</th>
-      <th class="w-full px-2 text-left">{headings[0]}</th>
-      {headings.slice(1).map((label) => (
-        <th class="pl-2 whitespace-nowrap">{label}</th>
-      ))}
-    </tr>
-  </thead>
-  <tbody>
-    {rows.map(({ year, counts, values }) => (
-      <tr>
-        <th scope="row">{year}</th>
-        <td class="px-2 py-1">
-          <svg
-            class="h-4 w-full rounded-sm"
-            preserveAspectRatio="none"
-            viewBox={`0 0 ${counts.reduce((a, b) => a + b, 0)} 1`}
-            role="img"
-            aria-label={bands.map((b, i) => `${b.label}: ${counts[i]}`).join(', ')}
-          >
-            {bands.map(({ label, color }, i) => (
-              <rect
-                class={color}
-                x={counts.slice(0, i).reduce((a, b) => a + b, 0)}
-                width={counts[i]}
-                height="1"
-              >
-                <title>{label}: {counts[i]}</title>
-              </rect>
+<div data-distribution={JSON.stringify(Astro.props)}></div>
+<details class="mt-2 text-sm text-stone-700">
+  <summary class="cursor-pointer">View data for {label}</summary>
+  <div class="mt-2 overflow-auto">
+    <table class="w-full text-right whitespace-nowrap tabular-nums">
+      <caption class="sr-only">Film counts by year and range for{label}</caption>
+      <thead>
+        <tr>
+          <th class="sticky left-0 bg-amber-50 pr-2">Year</th>
+          {[...bands.map((b) => b.label), ...headings].map((h) => (
+            <th class="pl-3">{h}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(({ year, counts, values }) => (
+          <tr>
+            <th scope="row" class="sticky left-0 bg-amber-50 pr-2">
+              {year}
+            </th>
+            {[...counts, ...values].map((value) => (
+              <td class="pl-3">{value}</td>
             ))}
-          </svg>
-        </td>
-        {values.map((value) => (
-          <td class="pl-2">{value}</td>
+          </tr>
         ))}
-      </tr>
-    ))}
-  </tbody>
-</table>
+      </tbody>
+    </table>
+  </div>
+</details>
+<script>
+  import * as Plot from '@observablehq/plot';
+  import { type DistributionData, responsivePlot } from './chart';
+
+  for (const element of document.querySelectorAll<HTMLElement>('[data-distribution]')) {
+    const { label, bands, rows, headings } = JSON.parse(
+      element.dataset.distribution ?? '{}',
+    ) as DistributionData;
+    const segments = rows.flatMap(({ year, counts, values }) => {
+      const total = counts.reduce((a, b) => a + b, 0);
+      const summary = headings.map((h, i) => `${h}: ${values[i]}`).join(' · ');
+      let start = 0;
+      return bands
+        .map(({ label: band }, i) => {
+          const count = counts[i];
+          const x1 = start / total;
+          start += count;
+          return {
+            year,
+            band,
+            x1,
+            x2: start / total,
+            title: `${year} · ${band}\n${count} of ${total} films (${Math.round((100 * count) / total)}%)\n${summary}`,
+          };
+        })
+        .filter((d) => d.x2 > d.x1);
+    });
+    responsivePlot(element, () => ({
+      ariaLabel: label,
+      height: rows.length * 24 + 48,
+      marginRight: 22,
+      x: { domain: [0, 1], ticks: 4, tickFormat: '.0%', label: null },
+      y: { domain: rows.map((r) => r.year), tickFormat: String, label: null },
+      color: {
+        type: 'ordinal',
+        domain: bands.map((b) => b.label),
+        range: bands.map((b) => b.color),
+        legend: true,
+      },
+      marks: [
+        Plot.barX(segments, {
+          x1: 'x1',
+          x2: 'x2',
+          y: 'year',
+          fill: 'band',
+          tip: true,
+          title: 'title',
+        }),
+      ],
+    }));
+  }
+</script>

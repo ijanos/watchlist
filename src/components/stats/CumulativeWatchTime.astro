@@ -1,36 +1,74 @@
 ---
-import { cumulative, total, undated, years } from '../../data/watchStatistics';
+import { total, undated, years } from '../../data/watchStatistics';
 import { days, hours } from '../../data/yearly';
+
+const points = years.map(({ year, cumulative }) => ({ year: Number(year), minutes: cumulative }));
 ---
 
 <p class="my-2">
   All listed films add up to <strong>{days(total)} days</strong> of continuous viewing. The running
   total below excludes {hours(undated)} hours without watch dates.
 </p>
-<table class="w-full text-right text-sm tabular-nums">
-  <thead>
-    <tr>
-      <th>Year</th>
-      <th class="w-full px-2 text-left">Running total</th>
-      <th>Hours</th>
-      <th class="pl-3">Days</th>
-    </tr>
-  </thead>
-  <tbody>
-    {years.map((y) => (
+<div data-cumulative={JSON.stringify(points)}></div>
+<details class="mt-2 text-sm text-stone-700">
+  <summary class="cursor-pointer">View data for cumulative watch time</summary>
+  <table class="mt-2 w-full text-right tabular-nums">
+    <thead>
       <tr>
-        <th scope="row">{y.year}</th>
-        <td class="px-2">
-          <progress
-            class="block h-4 w-full accent-teal-700"
-            aria-label={`Cumulative minutes through ${y.year}`}
-            value={y.cumulative}
-            max={cumulative}
-          ></progress>
-        </td>
-        <td>{hours(y.cumulative)}</td>
-        <td>{days(y.cumulative)}</td>
+        <th>Year</th>
+        <th>Minutes</th>
+        <th>Hours</th>
+        <th>Days</th>
       </tr>
-    ))}
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      {points.map(({ year, minutes }) => (
+        <tr>
+          <th scope="row">{year}</th>
+          <td>{minutes}</td>
+          <td>{hours(minutes)}</td>
+          <td>{days(minutes)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</details>
+<script>
+  import * as Plot from '@observablehq/plot';
+  import { days, hours } from '../../data/yearly';
+  import { responsivePlot } from './chart';
+
+  const element = document.querySelector<HTMLElement>('[data-cumulative]');
+  if (element) {
+    const points = JSON.parse(element.dataset.cumulative ?? '[]') as {
+      year: number;
+      minutes: number;
+    }[];
+    const position = { x: 'year', y: (d: (typeof points)[number]) => d.minutes / 60 };
+    responsivePlot(element, (width) => ({
+      ariaLabel: 'Cumulative hours watched by year',
+      height: 240,
+      x: {
+        label: null,
+        ticks: points
+          .filter((_, i) => i % Math.ceil((points.length * 42) / (width - 48)) === 0)
+          .map((d) => d.year),
+        tickFormat: String,
+      },
+      y: { label: 'Hours', grid: true, ticks: 5, zero: true },
+      marks: [
+        Plot.areaY(points, { ...position, fill: '#0f766e', fillOpacity: 0.18 }),
+        Plot.lineY(points, { ...position, stroke: '#0f766e', strokeWidth: 2 }),
+        Plot.dot(points, { ...position, fill: '#0f766e', r: 3 }),
+        Plot.tip(
+          points,
+          Plot.pointerX({
+            ...position,
+            title: ({ year, minutes }) =>
+              `Through ${year}\n${hours(minutes)} hours · ${days(minutes)} days`,
+          }),
+        ),
+      ],
+    }));
+  }
+</script>
