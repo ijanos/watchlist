@@ -45,22 +45,13 @@ import Alpine from 'alpinejs';
 document.addEventListener('alpine:init', () => {
     Alpine.data('posters', () => ( {
             search: "",
-            selectedMovie: { title: "", release: "", director: "", runtime: -1 },
             sortOrder: -1,
-            watchlistData: [],
             reorder(sorter: string) {
                 this.getPosters()
                     .sort(this.getSortFn(sorter))
                     .forEach((img) => {
                         this.$refs.grid.appendChild(img);
                     });
-            },
-            init() {
-                fetch('/watchlist.json')
-                  .then((response) => response.json())
-                  .then((data) => {
-                      this.watchlistData = data
-                  });
             },
             getPosters() {
                 return Array.from(this.$refs.grid.querySelectorAll("img"));

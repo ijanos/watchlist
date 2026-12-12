@@ -50,7 +50,7 @@ export default function posterIntegration(): AstroIntegration {
   name: 'poster-downloader',
   hooks: {
    'astro:config:setup': async () => {
-    await checkPosters(watchlist as Array<Movie>);
+    await checkPosters(watchlist);
    },
   },
  };

@@ -6,7 +6,6 @@ interface Movie {
  watched?: string;
  director: string[];
  imdbID: string;
- index: number;
  releaseYear: number;
  releaseDate: string;
  runtime: number;
@@ -27,11 +26,6 @@ const imdbIDSet = new Set(imdbIDs);
 if (imdbIDs.length !== imdbIDSet.size) {
  throw Error('Duplicate imdb ids are found in the watchlist');
 }
-
-const indexedWatchlist: Movie[] = watchlist.map((movie, index) => ({
- ...movie,
- index: index,
-}));
 
 function isValidDate(value: string): boolean {
  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -68,7 +62,7 @@ function searchIndex(movie: Movie): string {
  return `${movie.englishTitle} ${movie.director.join(' ')} ${movie.originalTitle ?? ''}`.toLowerCase();
 }
 
-export const movies: Movie[] = indexedWatchlist.sort(compareWatchdate).reverse();
+export const movies: Movie[] = [...watchlist].sort(compareWatchdate).reverse();
 export const directorCounts: Map<string, number> = countDirectors(movies);
 export type { Movie };
 export { searchIndex };
