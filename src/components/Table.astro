@@ -84,50 +84,52 @@ const columns = [
 <script>
 import Alpine from 'alpinejs';
 
-Alpine.data('table', () => ({
-    visible: 0,
-    hasQuery: false,
-    order: 'default',
-    init() {
-        this.filter();
-    },
-    filter() {
-        const value = (this.$refs.query as HTMLInputElement).value;
-        const search = value.trim().toLowerCase();
-        this.hasQuery = value.length > 0;
-        let count = 0;
-        for (const row of this.rows()) {
-            const hidden = !row.dataset.search?.includes(search);
-            if (row.hidden !== hidden) {
-                row.hidden = hidden;
+Alpine.data('table', () => {
+    let rows: HTMLTableRowElement[];
+
+    return {
+        visible: 0,
+        hasQuery: false,
+        order: 'default',
+        init() {
+            rows = Array.from(this.$refs.tbody.querySelectorAll('tr'));
+            this.filter();
+        },
+        filter() {
+            const value = (this.$refs.query as HTMLInputElement).value;
+            const search = value.trim().toLowerCase();
+            this.hasQuery = value.length > 0;
+            let count = 0;
+            for (const row of rows) {
+                const hidden = !row.dataset.search?.includes(search);
+                if (row.hidden !== hidden) {
+                    row.hidden = hidden;
+                }
+                if (!hidden) count++;
             }
-            if (!hidden) count++;
-        }
-        this.visible = count;
-    },
-    clearSearch() {
-        const input = this.$refs.query as HTMLInputElement;
-        input.value = '';
-        this.filter();
-        input.focus();
-    },
-    sortRows(order: string) {
-        this.order = order;
-        const [key, direction] = order.split('-');
-        const sign = direction === 'desc' ? -1 : 1;
-        const rows = this.rows().sort((a, b) => {
-            const left = a.dataset[key] ?? '';
-            const right = b.dataset[key] ?? '';
-            return sign * (key === 'runtime' || key === 'default'
-                ? Number(left) - Number(right)
-                : left.localeCompare(right));
-        });
-        this.$refs.tbody.append(...rows);
-    },
-    rows() {
-        return Array.from(this.$refs.tbody.querySelectorAll('tr'));
-    },
-}));
+            this.visible = count;
+        },
+        clearSearch() {
+            const input = this.$refs.query as HTMLInputElement;
+            input.value = '';
+            this.filter();
+            input.focus();
+        },
+        sortRows(order: string) {
+            this.order = order;
+            const [key, direction] = order.split('-');
+            const sign = direction === 'desc' ? -1 : 1;
+            rows.sort((a, b) => {
+                const left = a.dataset[key] ?? '';
+                const right = b.dataset[key] ?? '';
+                return sign * (key === 'runtime' || key === 'default'
+                    ? Number(left) - Number(right)
+                    : left.localeCompare(right));
+            });
+            this.$refs.tbody.append(...rows);
+        },
+    };
+});
 
 Alpine.start();
 </script>
