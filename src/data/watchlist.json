@@ -9411,6 +9411,19 @@
   "country": ["United States"]
  },
  {
+  "englishTitle": "The Dead",
+  "director": ["John Huston"],
+  "imdbID": "tt0092843",
+  "releaseYear": 1987,
+  "releaseDate": "1987-12-18",
+  "country": ["United Kingdom", "West Germany", "United States"],
+  "language": ["English", "Irish Gaelic"],
+  "runtime": 83,
+  "watched": "2026-12-16",
+  "ageCertification": "PG",
+  "genres": ["drama"]
+ },
+ {
   "englishTitle": "Flowers in the Attic",
   "director": ["Jeffrey Bloom"],
   "imdbID": "tt0093036",
