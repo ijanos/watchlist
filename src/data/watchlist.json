@@ -1,5 +1,18 @@
 [
  {
+  "englishTitle": "Dune: Part Three",
+  "director": ["Denis Villeneuve"],
+  "imdbID": "tt31378509",
+  "releaseYear": 2026,
+  "releaseDate": "2026-12-18",
+  "country": ["Canada", "Hungary", "United Arab Emirates", "United States", "Iceland"],
+  "language": ["English"],
+  "runtime": 150,
+  "watched": "2026-12-19",
+  "ageCertification": "PG-13",
+  "genres": ["action", "adventure", "drama"]
+ },
+ {
   "englishTitle": "Christmas in Blue Dog Valley",
   "director": ["Kevin Fair"],
   "imdbID": "tt46076055",
