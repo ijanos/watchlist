@@ -1,4 +1,5 @@
 ---
+import { explorerHash } from '../data/explorer';
 import Layout from '../layouts/Layout.astro';
 import 'tabulator-tables/dist/css/tabulator.min.css';
 ---
@@ -33,7 +34,7 @@ import 'tabulator-tables/dist/css/tabulator.min.css';
             </div>
             <button type="reset" class="col-start-2 row-start-1 cursor-pointer rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700">Reset</button>
         </form>
-        <div id="explorer"></div>
+        <div id="explorer" data-url={`/assets/explorer.${explorerHash}.json`}></div>
     </main>
 </Layout>
 
@@ -94,7 +95,7 @@ import 'tabulator-tables/dist/css/tabulator.min.css';
 
     const table = new Tabulator('#explorer', {
         height: '100%',
-        ajaxURL: '/explorer.json',
+        ajaxURL: document.querySelector<HTMLElement>('#explorer')?.dataset.url,
         index: 'imdbID',
         layout: 'fitColumns',
         placeholder: 'No matching movies',
