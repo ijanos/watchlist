@@ -10,7 +10,7 @@ import 'tabulator-tables/dist/css/tabulator.min.css';
             <h1 class="text-xl font-semibold">Explorer</h1>
             <output id="summary" class="tabular-nums">Loading movies…</output>
         </div>
-        <form id="controls" class="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 md:flex md:flex-wrap">
+        <form id="controls" autocomplete="off" class="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 md:flex md:flex-wrap">
             <label class="grow">Search
                 <input id="query" type="search" placeholder="Title or director" />
             </label>
@@ -47,7 +47,6 @@ import 'tabulator-tables/dist/css/tabulator.min.css';
         FilterModule,
         FormatModule,
         GroupRowsModule,
-        PersistenceModule,
         ResizeColumnsModule,
         ResizeTableModule,
         SortModule,
@@ -62,7 +61,6 @@ import 'tabulator-tables/dist/css/tabulator.min.css';
         FilterModule,
         FormatModule,
         GroupRowsModule,
-        PersistenceModule,
         ResizeColumnsModule,
         ResizeTableModule,
         SortModule,
@@ -78,11 +76,6 @@ import 'tabulator-tables/dist/css/tabulator.min.css';
     const status = element<HTMLSelectElement>('#status');
     const group = element<HTMLSelectElement>('#group');
     const summary = element<HTMLOutputElement>('#summary');
-    const fields = [query, status, group];
-    for (const field of fields) {
-        const saved = localStorage.getItem(`explorer-${field.id}`);
-        if (saved !== null) field.value = saved;
-    }
 
     function filters() {
         const result: Filter[] = [];
@@ -99,9 +92,6 @@ import 'tabulator-tables/dist/css/tabulator.min.css';
         index: 'imdbID',
         layout: 'fitColumns',
         placeholder: 'No matching movies',
-        persistence: { sort: true, headerFilter: true },
-        persistenceMode: 'local',
-        initialFilter: filters(),
         groupBy: group.value,
         columnDefaults: { vertAlign: 'middle', headerFilterPlaceholder: 'Filter' },
         columns: [
@@ -130,11 +120,11 @@ import 'tabulator-tables/dist/css/tabulator.min.css';
                         link.href = href;
                         link.target = '_blank';
                         link.rel = 'noopener';
-                        link.textContent = site === 'IMDb' ? title : site;
+                        link.textContent = site;
                         link.setAttribute('aria-label', `${title} on ${site}`);
-                        (site === 'IMDb' ? container : links).append(link);
+                        links.append(link);
                     }
-                    container.append(links);
+                    container.append(title, links);
                     return container;
                 },
             },
@@ -161,15 +151,16 @@ import 'tabulator-tables/dist/css/tabulator.min.css';
 
     controls.addEventListener('submit', event => event.preventDefault());
     controls.addEventListener('input', event => {
-        for (const field of fields) localStorage.setItem(`explorer-${field.id}`, field.value);
         if (event.target === group) table.setGroupBy(group.value);
         else table.setFilter(filters());
     });
     controls.addEventListener('reset', () => {
-        for (const field of fields) localStorage.removeItem(`explorer-${field.id}`);
         table.clearFilter(true);
         table.clearSort();
         table.setGroupBy('watchyear');
+    });
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) controls.reset();
     });
 </script>
 
