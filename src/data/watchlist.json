@@ -1119,6 +1119,20 @@
   "country": ["United States", "France"]
  },
  {
+  "englishTitle": "Winter in Sokcho",
+  "originalTitle": "Hiver à Sokcho",
+  "director": ["Koya Kamura"],
+  "imdbID": "tt30519830",
+  "releaseYear": 2024,
+  "releaseDate": "2024-09-05",
+  "country": ["France"],
+  "language": ["Korean", "French"],
+  "runtime": 104,
+  "watched": "2026-12-29",
+  "ageCertification": "N/A",
+  "genres": ["drama"]
+ },
+ {
   "englishTitle": "Alien: Romulus",
   "director": ["Fede Alvarez"],
   "imdbID": "tt18412256",
@@ -6561,6 +6575,19 @@
   "watched": "2026-06-18",
   "ageCertification": "PG-13",
   "genres": ["comedy", "drama", "romance"]
+ },
+ {
+  "englishTitle": "Rent",
+  "director": ["Chris Columbus"],
+  "imdbID": "tt0294870",
+  "releaseYear": 2005,
+  "releaseDate": "2005-11-23",
+  "country": ["United States"],
+  "language": ["English"],
+  "runtime": 135,
+  "watched": "2026-12-27",
+  "ageCertification": "PG-13",
+  "genres": ["drama", "musical", "romance"]
  },
  {
   "englishTitle": "Harry Potter and the Goblet of Fire",
