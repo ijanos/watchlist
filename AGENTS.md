@@ -15,7 +15,7 @@ src/
   integrations/ # Astro poster downloader
   layouts/      # Layout.astro base layout
   pages/        # Pages for index, stats, posters, explorer, and 404
-                # JSON endpoints at /watchlist.json, /explorer.json, and /data/*.json
+                # JSON endpoints at /watchlist.json, /explorer.json, and /assets/explorer.[hash].json
   styles/       # global.css (Tailwind imports + component classes)
 res/            # Utility scripts (update.ts for adding movies)
 posters/        # Downloaded movie poster images
