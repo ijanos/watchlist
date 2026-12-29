@@ -7567,6 +7567,18 @@
   "country": ["United States"]
  },
  {
+  "englishTitle": "Osmosis Jones",
+  "director": ["Bobby Farrelly", "Peter Farrelly"],
+  "imdbID": "tt0181739",
+  "releaseYear": 2001,
+  "releaseDate": "2001-08-10",
+  "country": ["United States"],
+  "language": ["English"],
+  "runtime": 95,
+  "ageCertification": "PG",
+  "genres": ["animation", "action", "adventure"]
+ },
+ {
   "englishTitle": "The Princess Diaries",
   "originalTitle": "The Princess Diaries",
   "director": ["Garry Marshall"],
