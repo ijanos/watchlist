@@ -1,7 +1,7 @@
 ---
 import { weeks } from '../../data/calendar';
 import { movies } from '../../data/movies';
-import { rankedWeeklyStreaks } from '../../data/statistics';
+import { rankedWeeklyStreaks, weeklyStreakExpiresAt } from '../../data/statistics';
 import Chart from './Chart.astro';
 
 const streaks = rankedWeeklyStreaks(movies).slice(0, 5);
@@ -26,8 +26,20 @@ const data = weeks(movies).map(({ week, year, count }) => ({
         <li>
           <strong>{weeks} {weeks === 1 ? 'week' : 'weeks'}</strong>
           <span class="ml-2">{start} – {end}</span>
+          <span
+            hidden
+            data-streak-expires={weeklyStreakExpiresAt(end)}
+            class="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800"
+          >Current</span>
         </li>
       ))}
     </ol>
   </details>
 </Chart>
+
+<script>
+  const now = Date.now();
+  for (const badge of document.querySelectorAll<HTMLElement>('[data-streak-expires]')) {
+    badge.hidden = now >= Number(badge.dataset.streakExpires);
+  }
+</script>

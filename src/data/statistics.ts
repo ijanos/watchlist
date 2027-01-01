@@ -12,6 +12,10 @@ const toWeekStart = (ds: string): string => {
  return date.toISOString().split('T')[0];
 };
 
+export function weeklyStreakExpiresAt(end: string) {
+ return Date.parse(toWeekStart(end)) + 2 * MS_PER_WEEK;
+}
+
 export function rankedWeeklyStreaks(movies: readonly Movie[]) {
  const dates = movies.flatMap(m => (m.watched ? [m.watched] : [])).sort();
  const streaks: { weeks: number; start: string; end: string }[] = [];
