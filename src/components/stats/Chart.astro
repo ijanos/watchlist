@@ -22,17 +22,19 @@ const { label, columns, data }: Props = Astro.props;
     class:list={{ 'min-w-[620px]': columns === 31, 'min-w-[1020px]': columns === 53 }}
   ></div>
 </div>
-<details class="mt-2 text-sm text-stone-700">
-  <summary class="cursor-pointer">View data for {label.replace(/^Films/, 'films')}</summary>
-  <dl class="mt-2 grid max-h-56 grid-cols-2 gap-x-6 overflow-auto tabular-nums sm:grid-cols-4">
-    {data.map((d) => (
-      <div class="flex justify-between gap-1">
-        <dt>{d.detail ?? [d.y, d.x].join(' ')}</dt>
-        <dd>{d.count}</dd>
-      </div>
-    ))}
-  </dl>
-</details>
+<slot>
+  <details class="mt-2 text-sm text-stone-700">
+    <summary class="cursor-pointer">View data for {label.replace(/^Films/, 'films')}</summary>
+    <dl class="mt-2 grid max-h-56 grid-cols-2 gap-x-6 overflow-auto tabular-nums sm:grid-cols-4">
+      {data.map((d) => (
+        <div class="flex justify-between gap-1">
+          <dt>{d.detail ?? [d.y, d.x].join(' ')}</dt>
+          <dd>{d.count}</dd>
+        </div>
+      ))}
+    </dl>
+  </details>
+</slot>
 <script>
   import * as Plot from '@observablehq/plot';
   import { type ChartData as Props, responsivePlot } from './chart';

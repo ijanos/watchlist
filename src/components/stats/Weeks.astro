@@ -1,8 +1,10 @@
 ---
 import { weeks } from '../../data/calendar';
 import { movies } from '../../data/movies';
+import { rankedWeeklyStreaks } from '../../data/statistics';
 import Chart from './Chart.astro';
 
+const streaks = rankedWeeklyStreaks(movies).slice(0, 5);
 const data = weeks(movies).map(({ week, year, count }) => ({
   x: String(week),
   y: String(year),
@@ -16,4 +18,16 @@ const data = weeks(movies).map(({ week, year, count }) => ({
   columns={53}
   rows={[...new Set(data.map((d) => d.y))].sort().reverse()}
   data={data}
-/>
+>
+  <details class="mt-2 text-sm text-stone-700">
+    <summary class="cursor-pointer">Top 5 longest streaks</summary>
+    <ol class="mt-2 list-decimal space-y-1 pl-5 tabular-nums">
+      {streaks.map(({ weeks, start, end }) => (
+        <li>
+          <strong>{weeks} {weeks === 1 ? 'week' : 'weeks'}</strong>
+          <span class="ml-2">{start} – {end}</span>
+        </li>
+      ))}
+    </ol>
+  </details>
+</Chart>

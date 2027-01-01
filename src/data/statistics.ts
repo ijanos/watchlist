@@ -1,11 +1,5 @@
 import type { Movie } from './movies';
 
-type StreakResult = {
- longestStreak: number;
- streakStart: string | null;
- streakEnd: string | null;
-};
-
 const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
 
 const toWeekStart = (ds: string): string => {
@@ -18,35 +12,30 @@ const toWeekStart = (ds: string): string => {
  return date.toISOString().split('T')[0];
 };
 
-export function getLongestWeeklyStreak(dateStrings: string[]): StreakResult {
- if (!dateStrings.length) return { longestStreak: 0, streakStart: null, streakEnd: null };
+export function rankedWeeklyStreaks(movies: readonly Movie[]) {
+ const dates = movies.flatMap(m => (m.watched ? [m.watched] : [])).sort();
+ const streaks: { weeks: number; start: string; end: string }[] = [];
+ let previousWeek = -Infinity;
 
- const weeks = [...new Set(dateStrings.map(toWeekStart))].sort();
-
- let best = { streak: 1, start: weeks[0], end: weeks[0] };
- let curr = { streak: 1, start: weeks[0] };
-
- for (let i = 1; i < weeks.length; i++) {
-  const previousWeek = new Date(`${weeks[i - 1]}T00:00:00Z`).getTime();
-  const currentWeek = new Date(`${weeks[i]}T00:00:00Z`).getTime();
-
-  if (currentWeek - previousWeek === MS_PER_WEEK) {
-   curr.streak++;
-   if (curr.streak > best.streak) best = { streak: curr.streak, start: curr.start, end: weeks[i] };
+ for (const date of dates) {
+  const week = Date.parse(toWeekStart(date));
+  const current = streaks.at(-1);
+  if (!current || week - previousWeek > MS_PER_WEEK) {
+   streaks.push({ weeks: 1, start: date, end: date });
   } else {
-   curr = { streak: 1, start: weeks[i] };
+   if (week !== previousWeek) current.weeks++;
+   current.end = date;
   }
+  previousWeek = week;
  }
 
- return { longestStreak: best.streak, streakStart: best.start, streakEnd: best.end };
+ return streaks.sort((a, b) => b.weeks - a.weeks);
 }
 
 export function summary(movies: readonly Movie[]) {
  const minutes = movies.reduce((sum, m) => sum + m.runtime, 0);
  const hours = minutes / 60;
- const streak = getLongestWeeklyStreak(
-  movies.flatMap(m => (m.watched ? [m.watched] : [])),
- ).longestStreak;
+ const streak = rankedWeeklyStreaks(movies)[0]?.weeks ?? 0;
  return {
   hours,
   days: Math.floor(hours / 24),
