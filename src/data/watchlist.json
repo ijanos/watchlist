@@ -13,6 +13,19 @@
   "genres": ["action", "adventure", "drama"]
  },
  {
+  "englishTitle": "Focker In-Law",
+  "director": ["John Hamburg"],
+  "imdbID": "tt34966140",
+  "releaseYear": 2026,
+  "releaseDate": "2026-11-25",
+  "country": ["United States", "Canada"],
+  "language": ["English", "German", "Yiddish", "Hebrew"],
+  "runtime": 105,
+  "watched": "2026-12-31",
+  "ageCertification": "PG-13",
+  "genres": ["comedy", "drama"]
+ },
+ {
   "englishTitle": "Christmas in Blue Dog Valley",
   "director": ["Kevin Fair"],
   "imdbID": "tt46076055",
@@ -297,6 +310,19 @@
   "watched": "2026-08-01",
   "ageCertification": "R",
   "genres": ["comedy", "drama", "romance"]
+ },
+ {
+  "englishTitle": "The Super Mario Galaxy Movie",
+  "director": ["Aaron Horvath", "Michael Jelenic", "Pierre Leduc"],
+  "imdbID": "tt28650488",
+  "releaseYear": 2026,
+  "releaseDate": "2026-04-01",
+  "country": ["United States", "Japan"],
+  "language": ["English"],
+  "runtime": 98,
+  "watched": "2027-01-01",
+  "ageCertification": "PG",
+  "genres": ["animation", "adventure", "comedy"]
  },
  {
   "englishTitle": "They Will Kill You",
@@ -1990,6 +2016,19 @@
   "genres": ["action-and-adventure", "comedy", "fantasy", "science-fiction"],
   "language": ["English", "Mandarin", "Cantonese"],
   "country": ["United States"]
+ },
+ {
+  "englishTitle": "Turning Red",
+  "director": ["Domee Shi"],
+  "imdbID": "tt8097030",
+  "releaseYear": 2022,
+  "releaseDate": "2022-03-11",
+  "country": ["United States", "Canada", "Japan"],
+  "language": ["English", "Cantonese", "Korean"],
+  "runtime": 100,
+  "watched": "2026-12-31",
+  "ageCertification": "PG",
+  "genres": ["animation", "action", "adventure"]
  },
  {
   "englishTitle": "The Batman",
